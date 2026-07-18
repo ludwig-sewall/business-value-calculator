@@ -353,8 +353,13 @@
   .ucase.on { opacity: 1; border-color: rgba(63,185,80,.4); }
   .ucase.on::before { content: '✓'; border-color: var(--good); background: var(--good); color: #fff; font-size: 10px; font-weight: 800;
     display: flex; align-items: center; justify-content: center; line-height: 1; }
-  .ucase-uc { display: block; font-size: 12.5px; font-weight: 700; color: var(--text); }
-  .ucase-risk { display: block; font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .ucase-uc { display: block; font-size: 12.5px; font-weight: 800; color: var(--text); }
+  .ucase-benefit { display: block; font-size: 11px; color: var(--good); margin-top: 4px; line-height: 1.4; }
+  .ucase-risk { display: block; font-size: 11px; color: var(--muted); margin-top: 4px; line-height: 1.4; }
+  .ucase-benefit b, .ucase-risk b { font-weight: 800; text-transform: uppercase; letter-spacing: .03em; font-size: 9.5px; display: block; opacity: .8; }
+  .ucase-risk b { color: var(--warn); }
+  .ucase-dep { margin-top: 14px; }
+  .ucase-dep-h { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); margin-bottom: 8px; }
   /* interactive allocation (progressive disclosure) */
   .a2-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 14px; }
   .a2-card { position: relative; overflow: hidden; text-align: left; background: var(--panel); border: 1px solid var(--border);
@@ -1551,10 +1556,22 @@ const INDUSTRIES = USE_CASE_DB
   : VC_CONFIG.industries;
 const industryCategory = (industry) => INDUSTRIES[industry]?.category || null;
 const categoryIndustries = (category) => category && USE_CASE_CATEGORIES[category] ? USE_CASE_CATEGORIES[category].industries.filter((k) => INDUSTRIES[k]) : Object.keys(INDUSTRIES);
-const industryCases = (industry) => (INDUSTRIES[industry]?.cases || []).filter((c) => !s.impactDepartment || s.impactDepartment === 'all' || c.department === s.impactDepartment);
+const industryCases = (industry) => (INDUSTRIES[industry]?.cases || []);
 const industryDepartments = (industry) => (INDUSTRIES[industry]?.departments || []).filter((d) => (INDUSTRIES[industry]?.cases || []).some((c) => c.department === d.slug));
 const useCaseKey = (c) => c.id || c.uc;
-const useCaseEnabled = (c) => s.strategicCases[useCaseKey(c)] !== false && s.strategicCases[c.uc] !== false;
+// the most common cases (pre-selected by default): one flagship per department — the first
+// row of each department's table in the use-case library.
+const commonCaseKeys = (industry) => {
+  const seen = {}, keys = new Set();
+  (INDUSTRIES[industry]?.cases || []).forEach((c) => { if (!seen[c.department]) { seen[c.department] = 1; keys.add(useCaseKey(c)); } });
+  return keys;
+};
+const useCaseEnabled = (c) => {
+  const k = useCaseKey(c);
+  if (s.strategicCases[k] === false || s.strategicCases[c.uc] === false) return false;
+  if (s.strategicCases[k] === true) return true;
+  return commonCaseKeys(s.industry).has(k); // default: pre-select the common cases only
+};
 
 // ---- comparison baselines: productivity differentiators + default intensity -
 const BASELINES = VC_CONFIG.baselines;
@@ -3951,42 +3968,38 @@ function renderStep(id) {
     const ind = s.industry && INDUSTRIES[s.industry];
     const attr = (t) => String(t).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
     const activeCases = ind ? industryCases(s.industry) : [];
-    const categoryOptions = `<option value="all"${s.impactCategory === 'all' ? ' selected' : ''}>All industry bundles</option>` +
-      Object.entries(USE_CASE_CATEGORIES).map(([k, v]) => `<option value="${k}"${s.impactCategory === k ? ' selected' : ''}>${htmlEsc(v.label)}</option>`).join('');
-    const allowedIndustries = categoryIndustries(s.impactCategory === 'all' ? null : s.impactCategory);
-    const industryOptions = allowedIndustries
+    const industryOptions = Object.keys(INDUSTRIES)
       .sort((a, b) => INDUSTRIES[a].label.localeCompare(INDUSTRIES[b].label))
       .map((k) => `<option value="${k}"${s.industry === k ? ' selected' : ''}>${htmlEsc(INDUSTRIES[k].label.replace(/ \(.*\)/, ''))}</option>`).join('');
-    const departments = ind ? industryDepartments(s.industry) : [];
-    const departmentOptions = `<option value="all"${s.impactDepartment === 'all' ? ' selected' : ''}>All departments</option>` +
-      departments.map((d) => `<option value="${d.slug}"${s.impactDepartment === d.slug ? ' selected' : ''}>${htmlEsc(d.label)}</option>`).join('');
-    const filterBar = `<div class="field-grid" style="grid-template-columns:repeat(auto-fit,minmax(190px,1fr));margin-bottom:12px">
-        <label>Industry bundle<select data-select="impactCategory">${categoryOptions}</select></label>
+    const filterBar = `<div class="field-grid" style="grid-template-columns:minmax(220px,340px);margin-bottom:4px">
         <label>Industry<select data-select="industry">${industryOptions}</select></label>
-        <label>Department<select data-select="impactDepartment">${departmentOptions}</select></label>
       </div>`;
-    const caseChips = ind ? activeCases.map((c) => {
-      const on = useCaseEnabled(c);
-      const powered = c.dbtPowers ? ` dbt powers ${c.dbtPowers}.` : '';
-      const tip = `Uses trusted data assets to improve ${c.uc.toLowerCase()}.${powered} Poor data can lead to ${c.risk}.`;
-      return `<button class="ucase${on ? ' on' : ''}" data-ucase="${attr(useCaseKey(c))}" title="${attr(tip)}">
-        <span class="ucase-uc">${htmlEsc(c.uc)}</span><span class="ucase-risk">${c.departmentLabel ? `${htmlEsc(c.departmentLabel)} · ` : ''}${htmlEsc(c.risk)}</span></button>`;
-    }).join('') : '<p class="note">Pick an industry in the baseline to see its use cases.</p>';
+    const caseCard = (c) => `<button type="button" class="ucase${useCaseEnabled(c) ? ' on' : ''}" data-ucase="${attr(useCaseKey(c))}">
+        <span class="ucase-uc">${htmlEsc(c.uc)}</span>
+        ${c.dbtPowers ? `<span class="ucase-benefit"><b>dbt powers</b> ${htmlEsc(c.dbtPowers)}</span>` : ''}
+        <span class="ucase-risk"><b>If data breaks</b> ${htmlEsc(c.risk)}</span></button>`;
+    const caseCards = ind
+      ? (industryDepartments(s.industry).map((d) => {
+          const cs = activeCases.filter((c) => c.department === d.slug);
+          return cs.length ? `<div class="ucase-dep"><div class="ucase-dep-h">${htmlEsc(d.label)}</div><div class="ucase-grid">${cs.map(caseCard).join('')}</div></div>` : '';
+        }).join('') || `<div class="ucase-grid">${activeCases.map(caseCard).join('')}</div>`)
+      : '<p class="note">Pick an industry in the baseline to see its use cases.</p>';
     const enabledCases = ind ? activeCases.filter(useCaseEnabled).length : 0;
     const businessImpact = `<div class="tw-basis">
         <div class="tw-basis-item"><div class="tw-basis-k">Faster Data Updates</div><div class="tw-basis-v">+${m2.extraPct}%</div><div class="tw-basis-s">faster updated reports and data assets</div></div>
         <div class="tw-basis-item"><div class="tw-basis-k">Fewer Incidents</div><div class="tw-basis-v">${s.dqReduction}%</div><div class="tw-basis-s">reduction in data-quality incidents</div></div>
         <div class="tw-basis-item"><div class="tw-basis-k">Use Cases</div><div class="tw-basis-v">${enabledCases.toLocaleString('en-US')}</div><div class="tw-basis-s">in scope</div></div>
       </div>
-      <p class="note" style="margin:0 0 12px">Given faster data updates, fewer data-quality incidents, and the use cases below, how much revenue uplift do you think your organisation could see?</p>
+      <p class="note" style="margin:0 0 12px">Pick the use cases in scope — each shows what it is, what dbt powers, and what poor data costs. The most common are pre-selected.</p>
       ${filterBar}
+      <div style="margin-top:6px">${caseCards}</div>
+      <div class="tool-editor" id="strat-editor" style="margin-top:14px">${stratRows()}
+        <button class="tool-add" id="strat-add">+ Add your own use case</button></div>
+      <p class="note" style="margin:16px 0 8px">Given faster data updates, fewer incidents, and the use cases above, how much revenue uplift could your organisation see?</p>
       <div class="field-grid" style="max-width:340px">
         ${numField('Revenue uplift', 'endUserRevenueUplift', { suffix: '%', step: 0.5 })}
       </div>
-      <p class="note" data-eurev style="margin-top:8px"></p>
-      <div class="ucase-grid" style="margin-top:14px">${caseChips}</div>
-      <div class="tool-editor" id="strat-editor" style="margin-top:12px">${stratRows()}
-        <button class="tool-add" id="strat-add">+ Add strategic benefit</button></div>`;
+      <p class="note" data-eurev style="margin-top:8px"></p>`;
     const compliance = `<p class="note" style="margin:0 0 10px">Include only the regulatory regimes relevant to this customer.</p>
       <div class="regs" style="margin-bottom:10px">${riskChips()}</div>
       <div class="tool-row" style="max-width:340px;margin-bottom:14px">
@@ -5986,7 +5999,7 @@ function wire() {
   app.querySelectorAll('[data-ucase]').forEach((el) =>
     el.addEventListener('click', () => {
       const k = el.dataset.ucase;
-      s.strategicCases[k] = s.strategicCases[k] === false;
+      s.strategicCases[k] = !el.classList.contains('on'); // explicit on/off vs the common-default
       save(); render({ keepScroll: true });
     }));
   // assumptions table → drives the Sankey. Won-back updates live; time-spent rebalances so it re-renders.
