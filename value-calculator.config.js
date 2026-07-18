@@ -399,8 +399,8 @@ VC_CONFIG.popTypical = { endUsers: 0.70, analysts: 0.05, devs: 0.01, platformTea
 VC_CONFIG.groupColors = { other: '#64748b', waste: '#ff694a', productive: '#3fb950' };
 VC_CONFIG.hsPalette = ['#2dd4bf', '#d97757', '#e3a008', '#2b6fff', '#a371f7', '#ef476f', '#14b8a6', '#f0883e', '#9aa0ff'];
 VC_CONFIG.defaults = {
-  // pre-filled with the OP Financial Group scenario (dbt Core on Databricks, banking)
-  step: 0, baseline: 'dbt-core', industry: 'banking', client: 'OP Financial Group', dataPlatform: 'Databricks', legacyTool: 'Informatica', dbtSetup: 'partial',
+  // illustrative example scenario (dbt Core on Databricks, banking)
+  step: 0, baseline: 'dbt-core', industry: 'banking', client: 'Example Financial Group', dataPlatform: 'Databricks', legacyTool: 'Informatica', dbtSetup: 'partial',
   recover: { hunting: 52, localEnv: 32, debugging: 56, docs: 50, deployment: 44, integrations: 60, support: 62 },
   recInc: { hunting: true, localEnv: true, debugging: true, docs: true, deployment: true, integrations: true, support: true },
   costPerEmployee: 150000,
