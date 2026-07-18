@@ -1378,6 +1378,19 @@
   .ets-total span { color: var(--navy); font-size: 13px; font-weight: 900; }
   .ets-total b { color: var(--good); font-size: 19px; font-weight: 950; font-variant-numeric: tabular-nums; }
   @media (max-width: 720px) { .ets { grid-template-columns: 1fr; } }
+  /* org-wide time saved (four groups) */
+  .org-saved { display: flex; flex-direction: column; gap: 15px; margin-top: 8px; }
+  .org-h { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+  .org-dot { width: 10px; height: 10px; border-radius: 3px; flex-shrink: 0; }
+  .org-nm { font-weight: 800; color: var(--navy); }
+  .org-fte { margin-left: auto; font-weight: 950; color: var(--good); font-variant-numeric: tabular-nums; }
+  .org-track { position: relative; height: 12px; margin-top: 7px; background: #eef1f5; border-radius: 999px; overflow: hidden; }
+  .org-fill { height: 100%; border-radius: 999px; }
+  .org-desc { margin-top: 6px; font-size: 11.5px; color: var(--muted); line-height: 1.4; }
+  .org-desc b { color: var(--navy); font-weight: 800; font-variant-numeric: tabular-nums; }
+  .org-total { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 13px 0 2px; border-top: 2px solid var(--navy); margin-top: 4px; }
+  .org-total span { color: var(--navy); font-size: 13px; font-weight: 900; }
+  .org-total b { color: var(--good); font-size: 20px; font-weight: 950; font-variant-numeric: tabular-nums; }
   /* calculations table (appendix) */
   .rep-calc { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 13px; }
   .rep-calc td { padding: 8px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
@@ -4562,6 +4575,28 @@ function engTimeSavedChart(m) {
   </div>`;
 }
 
+// org-wide time saved: FTE recovered for each of the four groups, with a total.
+function orgTimeSavedChart(m) {
+  m = m || compute();
+  const vf = m.valueFormula;
+  const f1 = (v) => (Math.round((Number(v) || 0) * 10) / 10).toLocaleString('en-US');
+  const int = (v) => Math.round(Number(v) || 0).toLocaleString('en-US');
+  const rows = [
+    { label: 'Data Consumers', count: Math.max(0, Number(s.endUsers) || 0), fte: vf.dataConsumerTimeSavingsFte, color: '#2b6fff', desc: 'less time finding, checking, and reconciling data' },
+    { label: 'Wider Data Team', count: widerDataTeamCount(), fte: vf.dataBuilderTimeSavingsFte, color: '#22d3ee', desc: 'less redundant, low-value data-product building' },
+    { label: 'Platform Team', count: Math.max(0, Number(s.platformTeam) || 0), fte: vf.platformTimeSavingsFte, color: '#14b8a6', desc: 'less support, maintenance, and infrastructure toil' },
+    { label: 'Transformation Builders', count: Math.max(0, Number(s.devs) || 0), fte: vf.transformationTimeSavingsFte, color: '#ff694a', desc: 'less overhead, incident, and release work' }
+  ].filter((r) => r.fte > 0.02);
+  const total = rows.reduce((a, r) => a + r.fte, 0);
+  const max = Math.max(1, ...rows.map((r) => r.fte));
+  const bars = rows.map((r) => `<div class="org-row">
+      <div class="org-h"><span class="org-dot" style="background:${r.color}"></span><span class="org-nm">${htmlEsc(r.label)}</span><span class="org-fte">${f1(r.fte)} FTE</span></div>
+      <div class="org-track"><div class="org-fill" style="width:${Math.max(2, r.fte / max * 100).toFixed(1)}%;background:${r.color}"></div></div>
+      <div class="org-desc"><b>${int(r.count)}</b> people · ${r.desc}</div>
+    </div>`).join('');
+  return `<div class="org-saved">${bars}<div class="org-total"><span>Total time saved across the organisation</span><b>${f1(total)} FTE</b></div></div>`;
+}
+
 // featured build-up chart: how productivity (effective output) is calculated —
 // data team today, then each lever stacked in, then productivity gains → total output.
 // Same visual grammar as engTimeSavedChart (bars + right-rail breakdown + total).
@@ -4959,7 +4994,13 @@ function renderSummary(m) {
     </section>
 
     <section class="rep-section">
-      <h2 class="sec">2. How productivity is calculated</h2>
+      <h2 class="sec">2. How time is saved across the organisation</h2>
+      <p class="rep-sub">The same shift reaches every group that touches data — engineers, the platform team, the wider data team, and the people who consume data day to day.</p>
+      ${orgTimeSavedChart(m)}
+    </section>
+
+    <section class="rep-section">
+      <h2 class="sec">3. How productivity is calculated</h2>
       <p class="rep-sub">Effective output reaches <b>${m.outputMult.toFixed(1)}×</b> today's. Recovered time and newly onboarded builders add capacity, which the per-hour productivity gain then multiplies.</p>
       ${productivityChart(m)}
     </section>
