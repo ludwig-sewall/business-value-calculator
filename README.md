@@ -34,9 +34,7 @@ Outputs:
 Open `index.html` in any modern browser — that's it. Everything (the model, the
 industry use-case library, the styling) is bundled or loaded from a CDN.
 
-If it is hosted on GitHub Pages, the live link will appear here:
-
-> **Live:** _add the Pages URL once enabled_
+**Live:** https://ludwig-sewall.github.io/business-value-calculator/
 
 ## Project layout
 

@@ -455,5 +455,10 @@ VC_CONFIG.defaults = {
   skip: { timewaste: false, productivity: false, platform: false, impact: false }
 };
 VC_CONFIG.tunables = { hoursPerYear: 1800, effMin: 1, effStd: 1.2, effMax: 5, effGamma: 2.2 };
+// Google OAuth 2.0 Web client ID for the "Open in Google Slides" button.
+// Create one in the Google Cloud console (enable the Drive API, add this site to
+// "Authorized JavaScript origins"), then paste the client ID here. Leave blank to
+// disable the button (it will show setup instructions). Client IDs are not secrets.
+VC_CONFIG.googleClientId = '';
 
 if (typeof module !== 'undefined' && module.exports) module.exports = VC_CONFIG;
