@@ -1,0 +1,666 @@
+{
+  "snowflake": {
+    "name": "Snowflake",
+    "category": "Data platform",
+    "integration": "Adapter \u2014 dbt runs in-platform",
+    "icon": "snowflake/icon.png",
+    "shared_icon": false,
+    "official_logo": true
+  },
+  "databricks": {
+    "name": "Databricks",
+    "category": "Data platform",
+    "integration": "Adapter \u2014 dbt runs in-platform",
+    "icon": "databricks/icon.png",
+    "shared_icon": false,
+    "official_logo": true
+  },
+  "bigquery": {
+    "name": "BigQuery",
+    "category": "Data platform",
+    "integration": "Adapter \u2014 dbt runs in-platform",
+    "icon": "bigquery/icon.svg",
+    "shared_icon": false,
+    "official_logo": true
+  },
+  "fabric": {
+    "name": "Microsoft Fabric",
+    "category": "Data platform",
+    "integration": "Adapter \u2014 dbt runs in-platform",
+    "icon": "fabric/icon.png",
+    "shared_icon": false,
+    "official_logo": true
+  },
+  "redshift": {
+    "name": "Amazon Redshift",
+    "category": "Data platform",
+    "integration": "Adapter \u2014 dbt runs in-platform",
+    "icon": "redshift/icon.png",
+    "shared_icon": false,
+    "official_logo": true
+  },
+  "kafka": {
+    "name": "Apache Kafka",
+    "category": "Ingestion (streaming)",
+    "integration": "Upstream \u2014 dbt models the landed data",
+    "icon": "kafka/icon.svg",
+    "shared_icon": false,
+    "official_logo": true
+  },
+  "kinesis": {
+    "name": "Amazon Kinesis",
+    "category": "Ingestion (streaming)",
+    "integration": "Upstream \u2014 dbt models the landed data",
+    "icon": "kinesis/icon.svg",
+    "shared_icon": false,
+    "official_logo": true
+  },
+  "pubsub": {
+    "name": "Google Pub/Sub",
+    "category": "Ingestion (streaming)",
+    "integration": "Upstream \u2014 dbt models the landed data",
+    "icon": "pubsub/icon.svg",
+    "shared_icon": false,
+    "official_logo": true
+  },
+  "event_hubs": {
+    "name": "Azure Event Hubs",
+    "category": "Ingestion (streaming)",
+    "integration": "Upstream \u2014 dbt models the landed data",
+    "icon": "azure/icon.svg",
+    "shared_icon": true,
+    "official_logo": true
+  },
+  "snowflake_openflow": {
+    "name": "Snowflake Openflow",
+    "category": "Ingestion (warehouse-native)",
+    "integration": "Upstream \u2014 dbt models the landed data",
+    "icon": "snowflake/icon.png",
+    "shared_icon": true,
+    "official_logo": true
+  },
+  "databricks_lakeflow": {
+    "name": "Databricks LakeFlow Connect",
+    "category": "Ingestion (warehouse-native)",
+    "integration": "Upstream \u2014 dbt models the landed data",
+    "icon": "databricks/icon.png",
+    "shared_icon": true,
+    "official_logo": true
+  },
+  "fabric_realtime": {
+    "name": "Fabric Real-Time Intelligence",
+    "category": "Ingestion (warehouse-native)",
+    "integration": "Upstream \u2014 dbt models the landed data",
+    "icon": "fabric/icon.png",
+    "shared_icon": true,
+    "official_logo": true
+  },
+  "fivetran": {
+    "name": "Fivetran",
+    "category": "Ingestion (ELT)",
+    "integration": "Upstream \u2014 dbt models the landed data",
+    "icon": "fivetran/icon.svg",
+    "shared_icon": false,
+    "official_logo": true
+  },
+  "airbyte": {
+    "name": "Airbyte",
+    "category": "Ingestion (ELT)",
+    "integration": "Upstream \u2014 dbt models the landed data",
+    "icon": "airbyte/icon.svg",
+    "shared_icon": false,
+    "official_logo": true
+  },
+  "adf": {
+    "name": "Azure Data Factory",
+    "category": "Ingestion (ELT)",
+    "integration": "Upstream \u2014 dbt models the landed data",
+    "icon": "azure/icon.svg",
+    "shared_icon": true,
+    "official_logo": true
+  },
+  "stitch": {
+    "name": "Stitch",
+    "category": "Ingestion (ELT)",
+    "integration": "Upstream \u2014 dbt models the landed data",
+    "icon": "stitch/icon.svg",
+    "shared_icon": false,
+    "official_logo": true
+  },
+  "fabric_df": {
+    "name": "Fabric Data Factory",
+    "category": "Ingestion (warehouse-native)",
+    "integration": "Upstream \u2014 dbt models the landed data",
+    "icon": "fabric/icon.png",
+    "shared_icon": true,
+    "official_logo": true
+  },
+  "bq_dts": {
+    "name": "BigQuery Data Transfer",
+    "category": "Ingestion (warehouse-native)",
+    "integration": "Upstream \u2014 dbt models the landed data",
+    "icon": "bigquery/icon.svg",
+    "shared_icon": true,
+    "official_logo": true
+  },
+  "power_bi": {
+    "name": "Power BI",
+    "category": "Consumption (BI)",
+    "integration": "Downstream \u2014 consumes dbt models",
+    "icon": "power_bi/icon.svg",
+    "shared_icon": false,
+    "official_logo": true
+  },
+  "tableau": {
+    "name": "Tableau",
+    "category": "Consumption (BI)",
+    "integration": "Downstream \u2014 consumes dbt models",
+    "icon": "tableau/icon.svg",
+    "shared_icon": false,
+    "official_logo": true
+  },
+  "looker": {
+    "name": "Looker",
+    "category": "Consumption (BI)",
+    "integration": "Downstream \u2014 consumes dbt models",
+    "icon": "looker/icon.svg",
+    "shared_icon": false,
+    "official_logo": true
+  },
+  "sigma": {
+    "name": "Sigma",
+    "category": "Consumption (BI)",
+    "integration": "Downstream \u2014 consumes dbt models",
+    "icon": "sigma/icon.png",
+    "shared_icon": false,
+    "official_logo": true
+  },
+  "mode": {
+    "name": "Mode",
+    "category": "Consumption (BI)",
+    "integration": "Downstream \u2014 consumes dbt models",
+    "icon": "mode/icon.png",
+    "shared_icon": false,
+    "official_logo": true
+  },
+  "databricks_aibi": {
+    "name": "Databricks AI/BI",
+    "category": "Consumption (BI)",
+    "integration": "Downstream \u2014 consumes dbt models",
+    "icon": "databricks/icon.png",
+    "shared_icon": true,
+    "official_logo": true
+  },
+  "snowflake_streamlit": {
+    "name": "Streamlit in Snowflake",
+    "category": "Consumption (BI)",
+    "integration": "Downstream \u2014 consumes dbt models",
+    "icon": "snowflake_streamlit/icon.svg",
+    "shared_icon": false,
+    "official_logo": true
+  },
+  "dbt": {
+    "name": "dbt",
+    "category": "Consumption (ad hoc) \u00b7 core",
+    "integration": "Native dbt",
+    "icon": "dbt/icon.png",
+    "shared_icon": false,
+    "official_logo": true
+  },
+  "hex": {
+    "name": "Hex",
+    "category": "Consumption (ad hoc)",
+    "integration": "Downstream \u2014 consumes dbt models",
+    "icon": "hex/icon.svg",
+    "shared_icon": false,
+    "official_logo": true
+  },
+  "databricks_sql": {
+    "name": "Databricks SQL",
+    "category": "Consumption (ad hoc)",
+    "integration": "Downstream \u2014 consumes dbt models",
+    "icon": "databricks/icon.png",
+    "shared_icon": true,
+    "official_logo": true
+  },
+  "snowflake_worksheets": {
+    "name": "Snowflake Worksheets",
+    "category": "Consumption (ad hoc)",
+    "integration": "Downstream \u2014 consumes dbt models",
+    "icon": "snowflake/icon.png",
+    "shared_icon": true,
+    "official_logo": true
+  },
+  "databricks_ai": {
+    "name": "Databricks AI",
+    "category": "Consumption (AI \u00b7 ML)",
+    "integration": "Downstream \u2014 consumes dbt models",
+    "icon": "databricks/icon.png",
+    "shared_icon": true,
+    "official_logo": true
+  },
+  "snowflake_cortex": {
+    "name": "Snowflake Cortex",
+    "category": "Consumption (AI \u00b7 ML)",
+    "integration": "Downstream \u2014 consumes dbt models",
+    "icon": "snowflake/icon.png",
+    "shared_icon": true,
+    "official_logo": true
+  },
+  "vertex_ai": {
+    "name": "Vertex AI",
+    "category": "Consumption (AI \u00b7 ML)",
+    "integration": "Downstream \u2014 consumes dbt models",
+    "icon": "vertex_ai/icon.svg",
+    "shared_icon": false,
+    "official_logo": true
+  },
+  "sagemaker": {
+    "name": "Amazon SageMaker",
+    "category": "Consumption (AI \u00b7 ML)",
+    "integration": "Downstream \u2014 consumes dbt models",
+    "icon": "sagemaker/icon.svg",
+    "shared_icon": false,
+    "official_logo": true
+  },
+  "azure_ml": {
+    "name": "Azure ML",
+    "category": "Consumption (AI \u00b7 ML)",
+    "integration": "Downstream \u2014 consumes dbt models",
+    "icon": "azure/icon.svg",
+    "shared_icon": true,
+    "official_logo": true
+  },
+  "hightouch": {
+    "name": "Hightouch",
+    "category": "Reverse ETL",
+    "integration": "Downstream \u2014 activates dbt models",
+    "icon": "hightouch/icon.png",
+    "shared_icon": false,
+    "official_logo": true
+  },
+  "census": {
+    "name": "Census",
+    "category": "Reverse ETL",
+    "integration": "Downstream \u2014 activates dbt models",
+    "icon": "census/icon.png",
+    "shared_icon": false,
+    "official_logo": true
+  },
+  "polytomic": {
+    "name": "Polytomic",
+    "category": "Reverse ETL",
+    "integration": "Downstream \u2014 activates dbt models",
+    "icon": "polytomic/icon.png",
+    "shared_icon": false,
+    "official_logo": true
+  },
+  "airflow": {
+    "name": "Apache Airflow",
+    "category": "Orchestration",
+    "integration": "Orchestrator \u2014 runs dbt",
+    "icon": "airflow/icon.svg",
+    "shared_icon": false,
+    "official_logo": true
+  },
+  "dagster": {
+    "name": "Dagster",
+    "category": "Orchestration",
+    "integration": "Orchestrator \u2014 runs dbt",
+    "icon": "dagster/icon.png",
+    "shared_icon": false,
+    "official_logo": true
+  },
+  "prefect": {
+    "name": "Prefect",
+    "category": "Orchestration",
+    "integration": "Orchestrator \u2014 runs dbt",
+    "icon": "prefect/icon.svg",
+    "shared_icon": false,
+    "official_logo": true
+  },
+  "databricks_workflows": {
+    "name": "Databricks Workflows",
+    "category": "Orchestration",
+    "integration": "Orchestrator \u2014 runs dbt",
+    "icon": "databricks/icon.png",
+    "shared_icon": true,
+    "official_logo": true
+  },
+  "snowflake_tasks": {
+    "name": "Snowflake Tasks",
+    "category": "Orchestration",
+    "integration": "Orchestrator \u2014 runs dbt",
+    "icon": "snowflake/icon.png",
+    "shared_icon": true,
+    "official_logo": true
+  },
+  "bigquery_scheduled": {
+    "name": "BigQuery Scheduled Queries",
+    "category": "Orchestration",
+    "integration": "Orchestrator",
+    "icon": "bigquery/icon.svg",
+    "shared_icon": true,
+    "official_logo": true
+  },
+  "fabric_pipelines": {
+    "name": "Fabric Pipelines",
+    "category": "Orchestration",
+    "integration": "Orchestrator \u2014 runs dbt",
+    "icon": "fabric/icon.png",
+    "shared_icon": true,
+    "official_logo": true
+  },
+  "glue_workflows": {
+    "name": "AWS Glue Workflows",
+    "category": "Orchestration",
+    "integration": "Orchestrator \u2014 runs dbt",
+    "icon": "glue_workflows/icon.svg",
+    "shared_icon": false,
+    "official_logo": true
+  },
+  "dbt_jobs": {
+    "name": "dbt platform Jobs",
+    "category": "Orchestration \u00b7 core",
+    "integration": "Native dbt",
+    "icon": "dbt/icon.png",
+    "shared_icon": true,
+    "official_logo": true
+  },
+  "github": {
+    "name": "GitHub",
+    "category": "Version control",
+    "integration": "Version control for the dbt project",
+    "icon": "github/icon.png",
+    "shared_icon": false,
+    "official_logo": true
+  },
+  "gitlab": {
+    "name": "GitLab",
+    "category": "Version control",
+    "integration": "Version control for the dbt project",
+    "icon": "gitlab/icon.svg",
+    "shared_icon": false,
+    "official_logo": true
+  },
+  "azure_repos": {
+    "name": "Azure Repos",
+    "category": "Version control",
+    "integration": "Version control for the dbt project",
+    "icon": "azure/icon.svg",
+    "shared_icon": true,
+    "official_logo": true
+  },
+  "bitbucket": {
+    "name": "Bitbucket",
+    "category": "Version control",
+    "integration": "Version control for the dbt project",
+    "icon": "bitbucket/icon.svg",
+    "shared_icon": false,
+    "official_logo": true
+  },
+  "terraform": {
+    "name": "Terraform",
+    "category": "Infrastructure as code",
+    "integration": "Provisions infra dbt runs on",
+    "icon": "terraform/icon.svg",
+    "shared_icon": false,
+    "official_logo": true
+  },
+  "pulumi": {
+    "name": "Pulumi",
+    "category": "Infrastructure as code",
+    "integration": "Provisions infra dbt runs on",
+    "icon": "pulumi/icon.svg",
+    "shared_icon": false,
+    "official_logo": true
+  },
+  "cloudformation": {
+    "name": "AWS CloudFormation",
+    "category": "Infrastructure as code",
+    "integration": "Provisions infra dbt runs on",
+    "icon": "cloudformation/icon.svg",
+    "shared_icon": false,
+    "official_logo": true
+  },
+  "monte_carlo": {
+    "name": "Monte Carlo",
+    "category": "Observability",
+    "integration": "Consumes dbt run results & metadata",
+    "icon": "monte_carlo/icon.png",
+    "shared_icon": false,
+    "official_logo": true
+  },
+  "elementary": {
+    "name": "Elementary",
+    "category": "Observability",
+    "integration": "dbt-native observability",
+    "icon": "elementary/icon.svg",
+    "shared_icon": false,
+    "official_logo": true
+  },
+  "soda": {
+    "name": "Soda",
+    "category": "Observability",
+    "integration": "Consumes dbt tests & runs",
+    "icon": "soda/icon.png",
+    "shared_icon": false,
+    "official_logo": true
+  },
+  "purview": {
+    "name": "Microsoft Purview",
+    "category": "Discoverability / governance",
+    "integration": "Ingests dbt metadata & lineage",
+    "icon": "purview/icon.png",
+    "shared_icon": false,
+    "official_logo": true
+  },
+  "dbt_catalog": {
+    "name": "dbt Catalog",
+    "category": "Discoverability \u00b7 core",
+    "integration": "Native dbt",
+    "icon": "dbt/icon.png",
+    "shared_icon": true,
+    "official_logo": true
+  },
+  "atlan": {
+    "name": "Atlan",
+    "category": "Discoverability",
+    "integration": "Ingests dbt metadata & lineage",
+    "icon": "atlan/icon.png",
+    "shared_icon": false,
+    "official_logo": true
+  },
+  "datahub": {
+    "name": "DataHub",
+    "category": "Discoverability",
+    "integration": "Ingests dbt metadata & lineage",
+    "icon": "datahub/icon.png",
+    "shared_icon": false,
+    "official_logo": true
+  },
+  "alation": {
+    "name": "Alation",
+    "category": "Discoverability",
+    "integration": "Ingests dbt metadata & lineage",
+    "icon": "alation/icon.png",
+    "shared_icon": false,
+    "official_logo": true
+  },
+  "unity_catalog": {
+    "name": "Unity Catalog",
+    "category": "Governance",
+    "integration": "dbt builds into governed schemas",
+    "icon": "databricks/icon.png",
+    "shared_icon": true,
+    "official_logo": true
+  },
+  "collibra": {
+    "name": "Collibra",
+    "category": "Governance",
+    "integration": "Ingests dbt metadata & lineage",
+    "icon": "collibra/icon.png",
+    "shared_icon": false,
+    "official_logo": true
+  },
+  "azure": {
+    "name": "Microsoft Azure",
+    "category": "Cloud platform",
+    "integration": "Hosts Azure-native data services",
+    "icon": "azure/icon.svg",
+    "shared_icon": false,
+    "official_logo": true
+  },
+  "postgres": {
+    "name": "PostgreSQL",
+    "category": "Source system",
+    "integration": "Upstream \u2014 dbt models the landed data",
+    "icon": "postgres/icon.svg",
+    "shared_icon": false,
+    "official_logo": false
+  },
+  "mysql": {
+    "name": "MySQL",
+    "category": "Source system",
+    "integration": "Upstream \u2014 dbt models the landed data",
+    "icon": "mysql/icon.svg",
+    "shared_icon": false,
+    "official_logo": false
+  },
+  "sql_server": {
+    "name": "SQL Server",
+    "category": "Source system",
+    "integration": "Upstream \u2014 dbt models the landed data",
+    "icon": "sql_server/icon.svg",
+    "shared_icon": false,
+    "official_logo": false
+  },
+  "oracle": {
+    "name": "Oracle",
+    "category": "Source system",
+    "integration": "Upstream \u2014 dbt models the landed data",
+    "icon": "oracle/icon.svg",
+    "shared_icon": false,
+    "official_logo": false
+  },
+  "mongodb": {
+    "name": "MongoDB",
+    "category": "Source system",
+    "integration": "Upstream \u2014 dbt models the landed data",
+    "icon": "mongodb/icon.svg",
+    "shared_icon": false,
+    "official_logo": false
+  },
+  "salesforce": {
+    "name": "Salesforce",
+    "category": "Source system",
+    "integration": "Upstream \u2014 dbt models the landed data",
+    "icon": "salesforce/icon.svg",
+    "shared_icon": false,
+    "official_logo": false
+  },
+  "hubspot": {
+    "name": "HubSpot",
+    "category": "Source system",
+    "integration": "Upstream \u2014 dbt models the landed data",
+    "icon": "hubspot/icon.svg",
+    "shared_icon": false,
+    "official_logo": false
+  },
+  "netsuite": {
+    "name": "NetSuite",
+    "category": "Source system",
+    "integration": "Upstream \u2014 dbt models the landed data",
+    "icon": "netsuite/icon.svg",
+    "shared_icon": false,
+    "official_logo": false
+  },
+  "zendesk": {
+    "name": "Zendesk",
+    "category": "Source system",
+    "integration": "Upstream \u2014 dbt models the landed data",
+    "icon": "zendesk/icon.svg",
+    "shared_icon": false,
+    "official_logo": false
+  },
+  "workday": {
+    "name": "Workday",
+    "category": "Source system",
+    "integration": "Upstream \u2014 dbt models the landed data",
+    "icon": "workday/icon.svg",
+    "shared_icon": false,
+    "official_logo": false
+  },
+  "stripe": {
+    "name": "Stripe",
+    "category": "Source system",
+    "integration": "Upstream \u2014 dbt models the landed data",
+    "icon": "stripe/icon.svg",
+    "shared_icon": false,
+    "official_logo": false
+  },
+  "shopify": {
+    "name": "Shopify",
+    "category": "Source system",
+    "integration": "Upstream \u2014 dbt models the landed data",
+    "icon": "shopify/icon.svg",
+    "shared_icon": false,
+    "official_logo": false
+  },
+  "segment": {
+    "name": "Segment",
+    "category": "Source system",
+    "integration": "Upstream \u2014 dbt models the landed data",
+    "icon": "segment/icon.svg",
+    "shared_icon": false,
+    "official_logo": false
+  },
+  "ga": {
+    "name": "Google Analytics",
+    "category": "Source system",
+    "integration": "Upstream \u2014 dbt models the landed data",
+    "icon": "ga/icon.svg",
+    "shared_icon": false,
+    "official_logo": false
+  },
+  "amplitude": {
+    "name": "Amplitude",
+    "category": "Source system",
+    "integration": "Upstream \u2014 dbt models the landed data",
+    "icon": "amplitude/icon.svg",
+    "shared_icon": false,
+    "official_logo": false
+  },
+  "s3": {
+    "name": "Amazon S3",
+    "category": "Source system",
+    "integration": "Upstream \u2014 dbt models the landed data",
+    "icon": "s3/icon.svg",
+    "shared_icon": false,
+    "official_logo": false
+  },
+  "gsheets": {
+    "name": "Google Sheets",
+    "category": "Source system",
+    "integration": "Upstream \u2014 dbt models the landed data",
+    "icon": "gsheets/icon.svg",
+    "shared_icon": false,
+    "official_logo": false
+  },
+  "sftp": {
+    "name": "SFTP",
+    "category": "Source system",
+    "integration": "Upstream \u2014 dbt models the landed data",
+    "icon": "sftp/icon.svg",
+    "shared_icon": false,
+    "official_logo": false
+  },
+  "rest_api": {
+    "name": "REST API",
+    "category": "Source system",
+    "integration": "Upstream \u2014 dbt models the landed data",
+    "icon": "rest_api/icon.svg",
+    "shared_icon": false,
+    "official_logo": false
+  }
+}
