@@ -1379,7 +1379,7 @@
   .ets-row-h { color: var(--navy); font-size: 13px; font-weight: 800; }
   .ets-row-v { text-align: right; flex-shrink: 0; }
   .ets-plus { display: block; color: var(--good); font-size: 15px; font-weight: 950; font-variant-numeric: tabular-nums; }
-  .ets-pct { display: block; color: var(--muted); font-size: 11px; font-weight: 700; }
+  .ets-pct { display: block; color: var(--good); font-size: 11px; font-weight: 800; }
   .ets-total { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 13px 0 12px; border-top: 2px solid var(--navy); margin-top: 2px; }
   .ets-total span { color: var(--navy); font-size: 13px; font-weight: 900; }
   .ets-total b { color: var(--good); font-size: 19px; font-weight: 950; font-variant-numeric: tabular-nums; }
@@ -2139,8 +2139,8 @@ function compute() {
   const transformationCapacityHrs = initialTransformationCapacityHrs + transformationTimeSavingsHrs + onboardHrs;
   const productivityGainsHrs = transformationCapacityHrs * (dbtEff - 1);
   const dataBuilders = totalDataTeamBuilderCount();
-  const reducedDuplicationHrs = dataBuilders * HOURS_PER_YEAR * (inc('shadow') ? driver.shadow : 0) / 100;
-  const totalCapacityGainsHrs = capacityTimeSavingsHrs + onboardHrs + productivityGainsHrs + reducedDuplicationHrs;
+  const reducedDuplicationHrs = 0; // redundant work is now counted in time savings (Redundant Work), not as a separate productivity/reuse lever
+  const totalCapacityGainsHrs = capacityTimeSavingsHrs + onboardHrs + productivityGainsHrs;
   const valueFormula = {
     transformationTimeSavingsHrs,
     platformTimeSavingsHrs,
@@ -2313,7 +2313,7 @@ function builderActivitySlices() {
 const CONSUMER_DATAWORK_KEY = 'consumerDataWork';
 const WIDER_DISCOVERY_KEY = 'widerDiscovery';
 const CONSUMER_DATAWORK_LABEL = 'Low-Value Data Work';
-const WIDER_DISCOVERY_LABEL = 'Low-Value Data Products';
+const WIDER_DISCOVERY_LABEL = 'Redundant Work';
 const isConsumerKey = (k) => k === CONSUMER_DATAWORK_KEY;
 function widerDataTeamCount() {
   return Math.max(0, Number(s.analysts) || 0);
@@ -3742,8 +3742,7 @@ function entryVal(key, title, diff, inputKey, opts) {
 }
 
 // Shared hero context — the story line + editable "Editable baseline" snapshot card.
-// Rendered on the setup page and, via stepShell, at the top of every other step so the
-// whole flow shares the baseline page's header treatment.
+// The snapshot card belongs to the setup page; later steps reuse only the story line.
 function heroSnapshot(story, opts) {
   opts = opts || {};
   const miss = (bad) => (s._touch && bad) ? ' missing' : '';
@@ -3774,7 +3773,7 @@ function heroSnapshot(story, opts) {
       <div class="tw-narrative-kicker" style="margin-top:16px">Current state</div>
       <ul class="tw-story-list">
         <li><span class="tws-dot" style="background:#ff694a"></span><b class="n-builders">${fmt(builders)} Transformation Builders</b> spend <b class="n-builders">${dbtActPct}%</b> of their time on dbt work — <b class="n-onboard">${buildPct}%</b> building, <b class="n-uplift">${adjPct}%</b> on overhead, incidents, and releases.</li>
-        <li><span class="tws-dot" style="background:#22d3ee"></span><b class="n-tech">${fmt(analysts)} in the Wider Data Team</b> lose time to missing reusable assets and enablement paths; redundant work is handled in Productivity as a <b class="n-tech">${redundantPct}%</b> reuse lever.</li>
+        <li><span class="tws-dot" style="background:#22d3ee"></span><b class="n-tech">${fmt(analysts)} in the Wider Data Team</b> lose time to redundant work — rebuilding assets that could be reused — recovered in the Recovered time step.</li>
         <li><span class="tws-dot" style="background:#2b6fff"></span><b class="n-consumers">${fmt(dataConsumers)} Data Consumers</b> spend <b class="n-consumers">${consFindPct}%</b> of their time finding and validating trusted data.</li>
       </ul>`;
   const storyHtml = story != null ? story : defaultStory;
@@ -3838,18 +3837,16 @@ function stepStory(id) {
     const teamFte = Math.max(0, devs), addFte = P.analystH / HOURS_PER_YEAR;
     const out1 = (teamFte + recEngFte) * P.dbtEff, X = teamFte > 0 ? out1 / teamFte : 1;
     const out2 = out1 + addFte, Y = teamFte > 0 ? out2 / teamFte : 1;
-    const out3 = out2 * (1 + reusePct / 100), total = teamFte > 0 ? out3 / teamFte : 1;
-    return `<p class="setup-story">For <b class="n-client">${client}</b>, recovered engineering capacity is reinvested into building more data products. Existing builders become more productive before additional builders are onboarded over <b class="n-timeframe">${yearsLabel}</b>. Redundant work is handled here as a separate reuse lever.</p>
+    const total = Y;
+    return `<p class="setup-story">For <b class="n-client">${client}</b>, recovered engineering capacity is reinvested into building more data products. Existing builders become more productive before additional builders are onboarded over <b class="n-timeframe">${yearsLabel}</b>.</p>
       <ul class="tw-story-list">
         <li><span class="tws-dot" style="background:#3fb950"></span><b class="n-onboard">Recovered engineering capacity:</b> <b class="n-onboard">${f1(recEngFte)} FTE</b> redirected to building new data products.</li>
         <li><span class="tws-dot" style="background:#2dd4bf"></span><b class="n-faster">Builder productivity:</b> <b class="n-faster">${P.effPct}%</b> higher output through AI-assisted development, automation, testing, and standardized workflows.</li>
         <li><span class="tws-dot" style="background:#22d3ee"></span><b class="n-tech">Additional builders:</b> <b class="n-builders">${fmt(devs)}</b> → <b class="n-builders">${fmt(devs + P.addP)}</b> builders, each spending <b class="n-tech">${P.analystDevPct}%</b> of their time building data transformations.</li>
-        <li><span class="tws-dot" style="background:#d97757"></span><b class="n-tech">Reduced redundant work:</b> <b class="n-tech">${reusePct}%</b> less duplicate asset-building work across the data team, meaning Transformation Builders plus the Wider Data Team.</li>
       </ul>
       <div class="calc-block">
         <div class="calc-row">(Current Builder Capacity + Recovered Engineering Capacity) × Builder Productivity = <b class="n-uplift">${f1(X)}×</b> Delivery Output</div>
-        <div class="calc-row">(${f1(X)}× Delivery Output) + Additional Builder Capacity = <b class="n-uplift">${f1(Y)}×</b> Delivery Output</div>
-        <div class="calc-row">${f1(Y)}× Delivery Output + Reduced Redundant Work = <b class="n-onboard">${f1(total)}×</b> Total Data Delivery Output</div>
+        <div class="calc-row">${f1(X)}× Delivery Output + Additional Builder Capacity = <b class="n-onboard">${f1(Y)}×</b> Total Data Delivery Output</div>
       </div>`;
   }
   if (id === 'platform') {
@@ -3930,7 +3927,6 @@ function renderStep(id) {
           <h1>${stepCopy('setup').title}</h1>
           <p class="setup-goal-explain"><b class="g-goal">Goal:</b> Build a business case for dbt Platform by quantifying <b class="g-time">Recovered time</b>, <b class="g-prod">Productivity</b>, <b class="g-quality">Data quality</b>, <b class="g-savings">Savings</b>, and <b class="g-impact">Business impact</b> using your organization's data and assumptions.</p>
           ${heroSnapshot()}
-          <button class="slide-preview-btn" data-preview-slide="setup" type="button">▸ Preview slide</button>
         </div>
       </div>
       ${s._touch && (!s.baseline || !s.industry || !s.dataPlatform || !s.totalRevenue) ? '<p class="note miss-note">Please complete the highlighted fields to continue.</p>' : ''}
@@ -3955,7 +3951,6 @@ function renderStep(id) {
   if (id === 'productivity') {
     return stepShell(stepCopy('productivity').title, stepCopy('productivity').lede,
       `${prodSection()}
-      ${redundantWorkSection()}
       ${dataAssetPanels()}`);
   }
   if (id === 'platform') {
@@ -4039,8 +4034,7 @@ function stepShell(title, lede, body) {
         <div class="setup-kicker">Business case calculator${cat ? ` · ${htmlEsc(cat)}` : ''}</div>
         <h1>${title}</h1>
         <p class="setup-goal-explain">${lede}</p>
-        ${heroSnapshot(stepStory(STEPS[s.step]), { snapshot: STEPS[s.step] !== 'timewaste' })}
-        <button class="slide-preview-btn" data-preview-slide="${STEPS[s.step]}" type="button">▸ Preview slide</button>
+        ${heroSnapshot(stepStory(STEPS[s.step]), { snapshot: false })}
       </div>
     </div>
     ${skipped ? `<p class="note" style="color:var(--warn)"><b>This step is skipped.</b> It won't be counted, press Next to move on, or edit below to include it again.</p>` : ''}
@@ -4104,8 +4098,7 @@ function summaryData(m) {
     ['Share of engineering time on transformations', `${transPct}%`],
     ['Fully-loaded cost per employee', `${eurR(s.costPerEmployee)}/yr (≈ ${eurR(Math.round(m.hourly))}/hr)`],
     ['Transformation time assumed recovered', `≈ ${Math.round(m.wasteRecoveredPct)}% of transformation time (adoption-dependent)`],
-    ['Development acceleration', `+${Math.round((m.dbtEff - 1) * 100)}% per productive hour`],
-    ['Reduced duplication', `${vf.reducedDuplicationPct}% across ${vf.dataBuilders.toLocaleString('en-US')} data-team builders (Transformation Builders + Wider Data Team)`]
+    ['Development acceleration', `+${Math.round((m.dbtEff - 1) * 100)}% per productive hour`]
   ];
   if (!s.skip.platform) {
     A.push(['Annual compute spend / assumed reduction', `${eurR(s.warehouseSpend)} · ${m.driver.compute}% assumed`]);
@@ -4266,26 +4259,23 @@ function slideSpec(id, m) {
   if (id === 'productivity') {
     const P = pModel();
     const devs = Number(s.devs) || 0;
-    const reusePct = Math.round(m.valueFormula.reducedDuplicationPct);
     const recEngFte = (P.engCapH - P.prodHrs) / HOURS_PER_YEAR;
     const teamFte = Math.max(0, devs), addFte = P.analystH / HOURS_PER_YEAR;
     const out1 = (teamFte + recEngFte) * P.dbtEff, X = teamFte > 0 ? out1 / teamFte : 1;
     const out2 = out1 + addFte, Y = teamFte > 0 ? out2 / teamFte : 1;
-    const out3 = out2 * (1 + reusePct / 100), total = teamFte > 0 ? out3 / teamFte : 1;
+    const total = Y;
     spec.kicker = 'Productivity';
     spec.headline = `Redeployed capacity lifts data delivery output to <span class="hl">${f1(total)}×</span>`;
-    spec.lede = `For ${htmlEsc(client)}, recovered capacity is reinvested into building more data products, with redundant work handled as a separate reuse lever.`;
+    spec.lede = `For ${htmlEsc(client)}, recovered capacity is reinvested into building more data products.`;
     spec.metrics = [{ v: f1(total) + '×', u: 'output', l: 'Total data delivery output' }];
     spec.cards = [
       { c: '#3fb950', v: f1(recEngFte), u: 'FTE', l: 'Recovered capacity', sub: 'Redirected to building new data products' },
       { c: '#2dd4bf', v: '+' + P.effPct + '%', l: 'Builder productivity', sub: 'AI-assisted dev, automation & testing' },
-      { c: '#22d3ee', v: fmt(devs) + '→' + fmt(devs + P.addP), l: 'Additional builders', sub: `Each ${P.analystDevPct}% of time on transformations` },
-      { c: STRAT, v: '−' + reusePct + '%', l: 'Reduced redundant work', sub: 'Less duplicate asset-building across the data team' }
+      { c: '#22d3ee', v: fmt(devs) + '→' + fmt(devs + P.addP), l: 'Additional builders', sub: `Each ${P.analystDevPct}% of time on transformations` }
     ];
     spec.table = { head: 'Output calculation', rows: [
       { k: '(Current + recovered) × productivity', v: f1(X) + '×' },
-      { k: '+ additional builder capacity', v: f1(Y) + '×' },
-      { k: '+ reduced redundant work', v: f1(total) + '×', tot: true }
+      { k: '+ additional builder capacity', v: f1(Y) + '×', tot: true }
     ] };
     return spec;
   }
@@ -4504,8 +4494,7 @@ function reportValueDrivers(m) {
   return [
     { c: '#047377', v: vf.transformationTimeSavingsFte, h: 'Recover engineering time', p: 'Moves low-value builder effort back into delivery capacity.' },
     { c: '#22d3ee', v: vf.onboardedCapacityFte, h: 'Enable more builders', p: 'Adds capacity from onboarded users who can safely contribute to data products.' },
-    { c: '#3fb950', v: vf.productivityGainsFte, h: 'Increase productivity', p: 'Makes each productive hour go further through faster development and deployment.' },
-    { c: '#d97757', v: vf.reducedDuplicationFte, h: 'Reduce duplicated work', p: 'Cuts repeated asset-building across the wider data team.' }
+    { c: '#3fb950', v: vf.productivityGainsFte, h: 'Increase productivity', p: 'Makes each productive hour go further through faster development and deployment.' }
   ];
 }
 
@@ -4573,7 +4562,7 @@ function engTimeSavedChart(m) {
   }).join('');
   const legendFrom = s.baseline ? htmlEsc(blabel(s.baseline)) : 'today';
   const totalRec = acts.reduce((a, x) => a + x.rec, 0);
-  const rail = acts.map((a) => `<div class="ets-row"><div class="ets-row-h">${htmlEsc(a.label)}</div><div class="ets-row-v"><span class="ets-plus">+${f1(a.rec)} FTE</span><span class="ets-pct">${a.pct}% reduction</span></div></div>`).join('')
+  const rail = acts.map((a) => `<div class="ets-row"><div class="ets-row-h">${htmlEsc(a.label)}</div><div class="ets-row-v"><span class="ets-plus">+${f1(a.rec)} FTE</span><span class="ets-pct">↓${a.pct}% reduction</span></div></div>`).join('')
     + `<div class="ets-total"><span>Total recovered</span><b>${f1(totalRec)} FTE</b></div>`;
   return `<div class="ets">
     <div class="ets-chart">
@@ -4634,7 +4623,7 @@ function orgTimeSavedChart(m) {
       <text class="ets-red" x="${(x2 + bw / 2).toFixed(1)}" y="${redY.toFixed(1)}" text-anchor="middle">↓${g.redPct}%</text>
       ${catLabel(g.label, gx)}`;
   }).join('');
-  const rail = groups.map((g) => `<div class="ets-row"><div class="ets-row-h">${htmlEsc(g.label)}</div><div class="ets-row-v"><span class="ets-plus">${g.redPct}% less</span><span class="ets-pct">+${f1(g.recFte)} FTE recovered</span></div></div>`).join('')
+  const rail = groups.map((g) => `<div class="ets-row"><div class="ets-row-h">${htmlEsc(g.label)}</div><div class="ets-row-v"><span class="ets-plus">+${f1(g.recFte)} FTE</span><span class="ets-pct">↓${g.redPct}% reduction</span></div></div>`).join('')
     + `<div class="ets-total"><span>Total time saved</span><b>${f1(totalRec)} FTE</b></div>`;
   return `<div class="ets">
     <div class="ets-chart">
@@ -4645,7 +4634,7 @@ function orgTimeSavedChart(m) {
       </svg>
       <div class="ets-note">↓ Lower is better — % of each group's time spent on low-value work, current versus with dbt</div>
     </div>
-    <div class="ets-rail"><div class="ets-rail-h">Time recovered</div>${rail}</div>
+    <div class="ets-rail"><div class="ets-rail-h">FTE recovered</div>${rail}</div>
   </div>`;
 }
 
@@ -4762,12 +4751,11 @@ function calculationsTable(m) {
   r(`Recovered engineering time (${sy('C', 1)})`, `+${f1(vf.capacityTimeSavingsFte)} FTE`);
   r(`Onboarded builder capacity (${sy('C', 2)})`, `+${f1(vf.onboardedCapacityFte)} FTE`);
   r(`Productivity gains, ${Math.round((vf.efficiencyFactor - 1) * 100)}% (${sy('C', 3)})`, `+${f1(vf.productivityGainsFte)} FTE`);
-  r(`Reduced duplication, ${Math.round(vf.reducedDuplicationPct)}% (${sy('C', 4)})`, `+${f1(vf.reducedDuplicationFte)} FTE`);
   r('Total capacity created', `<b>+${f1(vf.totalCapacityGainsFte)} FTE</b>`);
   r('Annual operational value', `<b>${eurR(vf.totalAnnualSavings)} / yr</b>`);
   eq('Annual operational value',
-    `<mtext>Operational value</mtext><mo>=</mo><mrow><mo>(</mo><msub><mi>C</mi><mn>1</mn></msub><mo>+</mo><msub><mi>C</mi><mn>2</mn></msub><mo>+</mo><msub><mi>C</mi><mn>3</mn></msub><mo>+</mo><msub><mi>C</mi><mn>4</mn></msub><mo>)</mo></mrow><mspace width="0.15em"/><mo>&#215;</mo><mspace width="0.15em"/>${sub('Cost', 'Employee')}`,
-    `The four capacity gains above (${sy('C', 1)}–${sy('C', 4)}) are added into total capacity created, then valued at the fully-loaded annual cost per employee (${sy('Cost', 'Employee')}).`);
+    `<mtext>Operational value</mtext><mo>=</mo><mrow><mo>(</mo><msub><mi>C</mi><mn>1</mn></msub><mo>+</mo><msub><mi>C</mi><mn>2</mn></msub><mo>+</mo><msub><mi>C</mi><mn>3</mn></msub><mo>)</mo></mrow><mspace width="0.15em"/><mo>&#215;</mo><mspace width="0.15em"/>${sub('Cost', 'Employee')}`,
+    `The three capacity gains above (${sy('C', 1)}–${sy('C', 3)}) are added into total capacity created, then valued at the fully-loaded annual cost per employee (${sy('Cost', 'Employee')}).`);
   sec('Productivity');
   const cToday = (m.prodHrs || 0) / HPY;
   const cRec = Math.max(0, (m.engCapH - m.prodHrs) / HPY);
@@ -5337,7 +5325,7 @@ function renderNav() {
     + `<div id="importMenu" class="io-menu" style="display:none"></div>`
     + `</div>`;
   if (id === 'summary') {
-    nav.innerHTML = `${back}${io}<button class="btn btn-back" id="restart" style="margin-left:auto">Start over</button><button class="btn btn-back" data-preview-slide="summary">Preview slide</button><button class="btn btn-back" id="excel" title="Download all inputs & calculations as a spreadsheet (opens in Excel or Google Sheets)">Download Excel</button><button class="btn btn-back" id="pptx">Download PPTX</button><button class="btn btn-back" id="gslides" title="Upload the deck to your Google Drive and open it in Google Slides (keeps the .pptx format)">Open in Google Slides</button><button class="btn btn-primary" id="print">Save / print</button>`;
+    nav.innerHTML = `${back}${io}<button class="btn btn-back" id="restart" style="margin-left:auto">Start over</button><button class="btn btn-back" id="excel" title="Download all inputs & calculations as a spreadsheet (opens in Excel or Google Sheets)">Download Excel</button><button class="btn btn-back" id="pptx">Download PPTX</button><button class="btn btn-back" id="gslides" title="Upload the deck to your Google Drive and open it in Google Slides (keeps the .pptx format)">Open in Google Slides</button><button class="btn btn-primary" id="print">Save / print</button>`;
     wireNav(); return;
   }
   const skip = SKIPPABLE.includes(id)
