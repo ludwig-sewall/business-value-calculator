@@ -1077,6 +1077,25 @@
   .tool-row { display: flex; align-items: center; gap: 8px; }
   .tool-row-uc { flex-wrap: wrap; }
   .tool-row-uc .tool-name { flex: 1 1 160px; min-width: 140px; }
+  /* dbt capabilities importance panel */
+  .cap-list { display: flex; flex-direction: column; gap: 8px; }
+  .cap-row { display: flex; align-items: center; gap: 14px; justify-content: space-between; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--bg); flex-wrap: wrap; }
+  .cap-info { flex: 1 1 260px; min-width: 200px; }
+  .cap-name { font-size: 13px; font-weight: 800; color: var(--text); }
+  .cap-desc { font-size: 11.5px; color: var(--muted); line-height: 1.4; margin-top: 2px; }
+  .cap-seg { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; flex-shrink: 0; }
+  .cap-opt { background: transparent; border: none; border-left: 1px solid var(--border); color: var(--muted); font: inherit; font-size: 11px; font-weight: 800; padding: 6px 10px; cursor: pointer; }
+  .cap-opt:first-child { border-left: none; }
+  .cap-opt:hover { background: rgba(255,255,255,.05); }
+  .cap-opt.cap-critical.on { background: var(--accent); color: #fff; }
+  .cap-opt.cap-important.on { background: var(--good); color: #fff; }
+  .cap-opt.cap-nice.on { background: #64748b; color: #fff; }
+  /* report capability groups */
+  .rep-cap-grp { margin-top: 14px; }
+  .rep-cap-h { font-size: 11px; font-weight: 900; text-transform: uppercase; letter-spacing: .06em; margin-bottom: 8px; }
+  .rep-cap-critical { color: var(--accent); }
+  .rep-cap-important { color: var(--good); }
+  .rep-cap-nice { color: var(--muted); }
   .tool-name { flex: 1; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; color: var(--text); font-size: 13px; padding: 9px 10px; outline: none; }
   .tool-name:focus { border-color: var(--user); }
   .tool-cost { width: 160px; flex-shrink: 0; }
@@ -1586,6 +1605,17 @@ const relevantRegs = () => regsFor(s.industry).filter((r) => !s.riskExclude[r]).
 // dbt features backing each claim, shown in an expandable "How dbt supports this"
 // [name, description, docs link]
 const FEATURES = VC_CONFIG.features;
+// unique dbt capabilities (deduped across claim keys) for the importance panel
+const CAPABILITIES = (() => {
+  const seen = {}, out = [];
+  Object.values(FEATURES || {}).forEach((arr) => (arr || []).forEach((f) => {
+    if (f && f[0] && !seen[f[0]]) { seen[f[0]] = 1; out.push({ name: f[0], desc: f[1] || '', url: f[2] || '' }); }
+  }));
+  return out;
+})();
+const IMPORTANCE_LEVELS = [['critical', 'Critical'], ['important', 'Important'], ['nice', 'Nice to have']];
+const IMPORTANCE_RANK = { critical: 0, important: 1, nice: 2 };
+const capImportance = (name) => (s.featureImportance && s.featureImportance[name]) || '';
 // render the "How dbt supports this" list, with each feature name linking to its docs
 function featLI(f) {
   const name = f[2] ? `<a href="${f[2]}" target="_blank" rel="noopener">${f[0]}</a>` : f[0];
@@ -1919,6 +1949,7 @@ function load() {
       o.riskExclude = o.riskExclude || {};
       o.riskCustom = o.riskCustom || [];
       o.strategicCustom = (o.strategicCustom || []).map((x) => (typeof x === 'string') ? { uc: x, dbtPowers: '', risk: '' } : x);
+      o.featureImportance = o.featureImportance || {};
       o.revenueStreams = (o.revenueStreams && o.revenueStreams.length) ? o.revenueStreams : JSON.parse(JSON.stringify(DEFAULTS.revenueStreams));
       o.supportContracts = (o.supportContracts && o.supportContracts.length) ? o.supportContracts : JSON.parse(JSON.stringify(DEFAULTS.supportContracts || []));
       o.panelOpen = o.panelOpen || {};
@@ -3037,6 +3068,20 @@ function redundantWorkSection() {
     body, 'reduced-redundant-work');
 }
 
+// dedicated panel to tag each dbt capability by importance (Critical / Important / Nice to have)
+function capabilitiesPanel() {
+  const rows = CAPABILITIES.map((c) => {
+    const lvl = capImportance(c.name);
+    const seg = IMPORTANCE_LEVELS.map(([k, label]) => `<button type="button" class="cap-opt cap-${k}${lvl === k ? ' on' : ''}" data-capimp="${htmlEsc(c.name)}" data-caplvl="${k}">${label}</button>`).join('');
+    return `<div class="cap-row">
+      <div class="cap-info"><div class="cap-name">${htmlEsc(c.name)}</div><div class="cap-desc">${htmlEsc(c.desc)}</div></div>
+      <div class="cap-seg">${seg}</div>
+    </div>`;
+  }).join('');
+  return editPanel('dbt capabilities', 'Mark how important each capability is — surfaced on the report and slides.',
+    `<p class="note" style="margin:0 0 12px">Tag the dbt capabilities that matter most for this business case. Critical ones lead the capabilities section of the report.</p><div class="cap-list">${rows}</div>`,
+    false, 'capabilities');
+}
 function dataAssetPanels() {
   const P = pModel();
   const wait = Math.max(0, Number(s.backlogWaitHours) || 0);
@@ -4025,7 +4070,8 @@ function renderStep(id) {
           waterfall: { note: 'Transformation Builder activities on the left; total recovered time across Transformation Builders and the Wider Data Team on the right.' }
         })}
       </section>
-      ${prodSection()}`);
+      ${prodSection()}
+      ${capabilitiesPanel()}`);
   }
   if (id === 'platform') {
     ensureTools();
@@ -4951,6 +4997,19 @@ function assumptionGroups(A) {
   return groups.map(([h, rows]) => `<div class="assumption-card"><h3>${h}</h3><div class="kv-list">${rows.map(([k, v]) => `<div class="kv-row"><span class="kv-k">${k}</span><span class="kv-v">${v}</span></div>`).join('')}</div></div>`).join('');
 }
 
+// dbt capabilities the user tagged, grouped by importance (report + slides)
+function taggedCapabilities() {
+  const groups = { critical: [], important: [], nice: [] };
+  CAPABILITIES.forEach((c) => { const lvl = capImportance(c.name); if (groups[lvl]) groups[lvl].push(c); });
+  return groups;
+}
+function capabilitiesSection() {
+  const g = taggedCapabilities();
+  if (!g.critical.length && !g.important.length && !g.nice.length) return '';
+  const block = (k, label) => g[k].length ? `<div class="rep-cap-grp"><div class="rep-cap-h rep-cap-${k}">${label}</div><div class="rep-uc-grid">${g[k].map((c) => `<div class="rep-uc"><div class="rep-uc-h">${htmlEsc(c.name)}</div><div class="rep-uc-b" style="color:var(--muted)">${htmlEsc(c.desc)}</div></div>`).join('')}</div></div>` : '';
+  return IMPORTANCE_LEVELS.map(([k, label]) => block(k, label)).join('');
+}
+
 // selected use cases (library + custom) rendered as 3-pillar business-outcome cards
 function useCaseOutcomes(m) {
   const cases = summaryData(m).selectedCases || [];
@@ -5140,6 +5199,12 @@ function renderSummary(m) {
       <h2 class="sec">4. Business outcomes in scope</h2>
       <p class="rep-sub">Trusted, timely data products unlock these outcomes — each shows what it is, what dbt powers, and what poor data quality costs.</p>
       ${useCaseOutcomes(m)}
+    </section>` : ''}
+
+    ${capabilitiesSection() ? `<section class="rep-section">
+      <h2 class="sec">dbt capabilities in scope</h2>
+      <p class="rep-sub">The dbt platform capabilities behind this business case, prioritised for ${s.client ? htmlEsc(s.client) : 'your organisation'}.</p>
+      ${capabilitiesSection()}
     </section>` : ''}
 
     <section class="rep-section">
@@ -6603,6 +6668,9 @@ function wire() {
     el.addEventListener('click', () => { s.strategicCustom.splice(+el.dataset.stratdel, 1); save(); render({ keepScroll: true }); }));
   const stratAdd = document.getElementById('strat-add');
   if (stratAdd) stratAdd.addEventListener('click', () => { s.strategicCustom.push({ uc: '', dbtPowers: '', risk: '' }); save(); render({ keepScroll: true }); });
+  // dbt capability importance (Critical / Important / Nice to have) — click active to clear
+  app.querySelectorAll('[data-capimp]').forEach((el) =>
+    el.addEventListener('click', () => { s.featureImportance = s.featureImportance || {}; const n = el.dataset.capimp, lvl = el.dataset.caplvl; if (s.featureImportance[n] === lvl) delete s.featureImportance[n]; else s.featureImportance[n] = lvl; save(); render({ keepScroll: true }); }));
   // risk-regime chips: toggle industry defaults on/off, or remove a custom one
   app.querySelectorAll('[data-risktoggle]').forEach((el) =>
     el.addEventListener('click', () => {
