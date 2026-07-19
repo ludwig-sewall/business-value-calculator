@@ -2274,7 +2274,10 @@ const NON_DBT_SCOPE_KEYS = VC_CONFIG.activities
   .filter((a) => a.recoverBase != null && !a.waste && !['other', 'productive', 'analyst', 'hunting'].includes(a.key))
   .map((a) => a.key);
 const BUILDER_INFLUENCED_KEYS = ['productive'].concat(WASTE_KEYS);
-const BUILDER_ACTIVITY_GROUPS = BUILDER_INFLUENCED_KEYS.map((key) => ({ key, scope: 'influence', keys: [key] }))
+// platform support / infrastructure is platform-team work, not builder transformation work,
+// so keep it out of the builders' donut wedges — it belongs under Outside dbt's scope here.
+const BUILDER_DONUT_OUTSIDE = ['support', 'integrations'];
+const BUILDER_ACTIVITY_GROUPS = BUILDER_INFLUENCED_KEYS.map((key) => ({ key, scope: BUILDER_DONUT_OUTSIDE.includes(key) ? 'outside' : 'influence', keys: [key] }))
   .concat(NON_DBT_SCOPE_KEYS.map((key) => ({ key, scope: 'outside', keys: [key] })))
   .concat([{ key: 'other', scope: 'outside', keys: ['other'] }]);
 function builderGroupShare(g) {
@@ -2284,7 +2287,7 @@ function builderGroupShare(g) {
 }
 function builderInfluencedPct() {
   const transformPct = Math.max(0, Math.min(100, 100 - (Number(s.timeAlloc.other) || 0)));
-  const influencedInternal = BUILDER_INFLUENCED_KEYS.reduce((a, k) => a + (Number(s.timeAlloc[k]) || 0), 0);
+  const influencedInternal = BUILDER_INFLUENCED_KEYS.filter((k) => !BUILDER_DONUT_OUTSIDE.includes(k)).reduce((a, k) => a + (Number(s.timeAlloc[k]) || 0), 0);
   return Math.max(0, Math.min(100, transformPct * influencedInternal / 100));
 }
 function setBuilderInfluencedPct(targetPct) {
