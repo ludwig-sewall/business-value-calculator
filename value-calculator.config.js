@@ -9,19 +9,19 @@ var VC_CONFIG = {
   // ---- step titles + intro text (the h1 + lede on each screen) --------------
   steps: {
     setup:        { title: 'Build the business case',
-                    lede: 'Build a business case for dbt Platform by quantifying Recovered time, Productivity, Data quality, Savings, and Business impact from the current team, stack, and adoption plan.' },
-    timewaste:    { title: 'Recovered time',
-                    lede: 'Using the time entered in Baseline, estimate how much dbt Platform can recover from transformation work it can influence. Recovered time becomes money and, next step, output.' },
+                    lede: 'Build a business case for dbt Platform by quantifying Data Team capacity, Platform efficiency, and Business impact from the current team, stack, and adoption plan.' },
+    timewaste:    { title: 'Data Team',
+                    lede: 'Estimate time recovered for Transformation Builders and the Wider Data Team, then show how reclaimed capacity and new builders increase delivery output.' },
     productivity: { title: 'Productivity',
                     lede: 'Estimate how dbt improves the output, quality, collaboration, and freshness of the data assets your organisation depends on.' },
-    platform:     { title: 'Savings',
-                    lede: 'Direct cash removed by moving onto the managed platform: compute you cut and the infrastructure, licenses, and support contracts you retire.' },
-    impact:       { title: 'Business impact',
-                    lede: 'The softer, bigger picture: time back for the people who consume the data, and the strategic value of the whole business working off trusted data. Reported separately, not in the headline savings.' }
+    platform:     { title: 'Platform',
+                    lede: 'Estimate platform-team time recovered plus direct cash removed by moving onto the managed platform: compute, infrastructure, licenses, and support contracts.' },
+    impact:       { title: 'Business',
+                    lede: 'Estimate time back for business users, improvements in data quality and collaboration, and the strategic value of the business working from trusted data.' }
   },
 
   // ---- short labels shown in the top nav / stepper --------------------------
-  navLabels: { setup: 'Baseline', timewaste: 'Recovered time', productivity: 'Productivity', platform: 'Savings', impact: 'Business impact', summary: 'Summary' },
+  navLabels: { setup: 'Baseline', timewaste: 'Data Team', productivity: 'Data Team', platform: 'Platform', impact: 'Business', summary: 'Summary' },
 
   // ---- section headings on the Time-waste step ------------------------------
   headings: {
@@ -35,12 +35,12 @@ var VC_CONFIG = {
   sectionHelp: {
     clientIndustry: 'Industry tailors the language, the regulations we flag, and the use cases we surface at the end.',
     dataPopulation: 'Estimate total employees, Data Consumers, current Builders, and how many Data Consumers you expect to onboard as new Builders.',
-    costRevenue: 'Fully-loaded cost is the € we put on every hour saved and every extra hire — total annual cost to employ someone (~1.5× base salary once you add employer fees, office, equipment, tooling). Total company revenue is the base for the downstream revenue-uplift estimate.',
+    costRevenue: 'Fully-loaded cost is the currency amount we put on every hour saved and every extra hire — total annual cost to employ someone (~1.5× base salary once you add employer fees, office, equipment, tooling). Total company revenue is the base for the downstream revenue-uplift estimate.',
     dataPlatform: 'Why: it tailors the comparison (native tooling) and the infrastructure you retire. It is recorded on the report; it does not change the maths.',
     engineeringTime: 'Start from the whole engineering team, then carve out the share that actually touches data transformations. That slice becomes the pool everything below is measured against.',
     dataTransformation: 'Each activity is a share of transformation time (they add to 100%); "Other work" is the share of all engineering time that never touches transformations. For each waste activity, set how much of that time the platform recovers — the tick marks where we typically land.',
     dataUsage: 'Data-consumer friction is reported separately from the Time waste Sankey, so the Sankey stays focused on transformation work dbt can influence.',
-    platformMaint: 'Platform-team infrastructure effort is tracked separately from the Time waste Sankey, so the Sankey stays focused on transformation work dbt can influence.',
+    platformMaint: 'Platform-team infrastructure effort is tracked on the Platform tab, separate from Data Team capacity.',
     newhire: '',
     reallocatedCapacity: 'Recovered engineering time is not just a cost saving — it is capacity redeployed. List the internal initiatives and projects that will absorb it. These appear on the executive summary value chain.',
     setupAvoided: 'The one-time stand-up of self-hosted infra, CI, and access control you skip entirely on the managed platform.',
@@ -408,6 +408,8 @@ VC_CONFIG.defaults = {
   dataProducts: 250, newHires: 20, analysts: 400, endUsers: 2000, platformTeam: 10, allEmployees: 14000, businessSalary: 90000, dqReduction: 40,
   dbtLicensesInitial: 80, dbtLicenseYears: 3,
   endUserTimePct: 2, endUserRevenueUplift: 0.2, buFrictionPct: 8,
+  // Business impact: total annual revenue uplift from better data products, and dbt's share of it.
+  dataProductUplift: 21000000, dbtRevenueShare: 30,
   buDataPct: 25, analystDataPct: 25, consumerUnproductivePct: 8, widerWorkaroundPct: 15,
   usageCats: { workarounds: { pct: 100, rec: 50 } },
   timeAlloc: { other: 40, hunting: 0, localEnv: 8, debugging: 17, docs: 7, deployment: 8, integrations: 7, support: 7, productive: 46 },
@@ -434,7 +436,7 @@ VC_CONFIG.defaults = {
   supportContracts: [
     { name: 'Outsourced platform support', cost: 75000, why: 'Managed platform operations, dbt Support, and Professional Services reduce outsourced support needs.' }
   ],
-  totalRevenue: 3160000000, rsIndustry: 'banking',
+  currency: 'EUR', totalRevenue: 3160000000, rsIndustry: 'banking',
   revenueStreams: [
     { name: 'Net interest income', share: 40, uplift: 1.5 },
     { name: 'Fees & commissions', share: 30, uplift: 1.5 },

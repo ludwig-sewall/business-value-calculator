@@ -786,7 +786,8 @@
   .pop-adoption-row { display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px 10px; }
   .pop-adoption-part { display: inline-flex; align-items: baseline; gap: 6px; color: #ff694a; font-size: 21px; line-height: 1; font-weight: 950; font-variant-numeric: tabular-nums; }
   .pop-adoption-part .pop-role-input, .pop-adoption-part .pop-transfer-input { width: 104px; flex: 0 0 auto; color: inherit; font: inherit; font-weight: inherit; }
-  .pop-adoption-part.onboard { color: var(--good); }
+  .pop-adoption-part.onboard { color: var(--text); }
+  .pop-adoption-part.onboard .pop-transfer-input { color: var(--good); }
   .pop-adoption-part .pop-adoption-lead { flex: 0 0 auto; }
   .pop-adoption-join { color: var(--muted); font-size: 12px; font-weight: 900; text-transform: uppercase; letter-spacing: .07em; }
   .pop-role-stack { display: flex; flex-direction: column; gap: 12px; }
@@ -1074,6 +1075,8 @@
   /* tools */
   .tool-editor { display: flex; flex-direction: column; gap: 8px; margin-top: 6px; }
   .tool-row { display: flex; align-items: center; gap: 8px; }
+  .tool-row-uc { flex-wrap: wrap; }
+  .tool-row-uc .tool-name { flex: 1 1 160px; min-width: 140px; }
   .tool-name { flex: 1; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; color: var(--text); font-size: 13px; padding: 9px 10px; outline: none; }
   .tool-name:focus { border-color: var(--user); }
   .tool-cost { width: 160px; flex-shrink: 0; }
@@ -1294,6 +1297,14 @@
   .rep-eq { padding: 14px 16px; background: #f7f9fb; border: 1px solid var(--border); border-radius: 10px; margin: 2px 0 4px; }
   .rep-eq-h { font-size: 10.5px; font-weight: 900; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); margin-bottom: 8px; }
   .rep-eq math { font-size: 18px; color: var(--navy); }
+  /* report business-outcome use-case cards (3 pillars) */
+  .rep-uc-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px; margin-top: 10px; }
+  .rep-uc { border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; background: #fff; break-inside: avoid; }
+  .rep-uc-h { font-size: 13px; font-weight: 800; color: var(--navy); }
+  .rep-uc-b { font-size: 11.5px; color: var(--good); margin-top: 6px; line-height: 1.4; }
+  .rep-uc-r { font-size: 11.5px; color: var(--muted); margin-top: 6px; line-height: 1.4; }
+  .rep-uc-b b, .rep-uc-r b { display: block; font-size: 9.5px; font-weight: 800; text-transform: uppercase; letter-spacing: .03em; opacity: .85; }
+  .rep-uc-r b { color: var(--warn); }
   .rep-eq-note { margin-top: 10px; font-size: 12px; color: var(--muted); line-height: 1.6; max-width: 82ch; margin-left: auto; margin-right: auto; text-align: center; }
   .report .sym { color: var(--navy); font-weight: 800; white-space: nowrap; }
   .report .sym i { font-family: Georgia, 'Times New Roman', serif; font-style: italic; }
@@ -1510,20 +1521,12 @@
   .pillar-items .pdot { flex-shrink: 0; width: 7px; height: 7px; border-radius: 2px; margin-top: 5px; background: var(--pc); }
   .pillar-items b { font-weight: 800; color: #1C1E26; }
 
-  /* preview modal */
   #slide-deck, #report-print { display: none; }
-  .slide-modal { position: fixed; inset: 0; z-index: 1000; display: none; align-items: center; justify-content: center; background: rgba(15,17,22,.74); backdrop-filter: blur(3px); padding: 24px; }
-  .slide-modal.open { display: flex; }
-  .slide-modal-stage { position: relative; box-shadow: 0 30px 90px rgba(0,0,0,.5); border-radius: 6px; overflow: hidden; background: #fff; }
-  .slide-modal-stage .slide16x9 { transform-origin: top left; }
-  .slide-modal-close { position: absolute; top: -14px; right: -14px; z-index: 2; width: 38px; height: 38px; border-radius: 50%; border: none; background: #fff; color: #1C1E26; font-size: 20px; line-height: 1; cursor: pointer; box-shadow: 0 6px 20px rgba(0,0,0,.4); }
-  .slide-preview-btn { display: inline-flex; align-items: center; gap: 7px; margin-top: 18px; padding: 9px 16px; border-radius: 10px; border: 1px solid var(--border); background: rgba(255,255,255,.04); color: var(--text); font-size: 13px; font-weight: 700; cursor: pointer; }
-  .slide-preview-btn:hover { border-color: var(--accent); color: var(--accent); }
 
   @media print {
     @page { size: A4 landscape; margin: 12mm; }
     html, body { background: #fff; margin: 0; }
-    .wrap, .nav, .slide-modal, #slide-deck { display: none !important; }
+    .wrap, .nav, #slide-deck { display: none !important; }
     #report-print { display: block !important; }
     #report-print .report { border: 0; border-radius: 0; box-shadow: none; padding: 0; }
     #report-print .rep-section { break-inside: avoid; }
@@ -1537,9 +1540,6 @@
 <div class="nav"><div class="nav-in" id="nav"></div></div>
 <div id="slide-deck" aria-hidden="true"></div>
 <div id="report-print" aria-hidden="true"></div>
-<div class="slide-modal" id="slide-modal" role="dialog" aria-modal="true" aria-label="Slide preview">
-  <div class="slide-modal-stage"><button class="slide-modal-close" id="slide-modal-close" aria-label="Close preview">✕</button></div>
-</div>
 
 <script src="library/use_cases/database.js"></script>
 <script src="value-calculator.config.js"></script>
@@ -1851,6 +1851,14 @@ function bdesc(k) {
 
 const DEFAULTS = VC_CONFIG.defaults;
 
+const STEPS = ['setup', 'timewaste', 'platform', 'impact', 'summary'];
+const SKIPPABLE = ['timewaste', 'platform', 'impact'];
+const STEP_LABELS = VC_CONFIG.navLabels;
+// grouping of steps into categories for the stepper
+const STEP_CAT = { setup: 'Baseline', timewaste: 'Data Team', productivity: 'Data Team', platform: 'Platform', impact: 'Business', onboarding: 'Time savings', maintenance: 'Time savings',
+  warehouse: 'IT costs', consolidation: 'IT costs', strategic: 'Missed opportunities', compliance: 'Missed opportunities',
+  commercial: 'Business', summary: 'Summary' };
+
 let s = load();
 function load() {
   try {
@@ -1901,6 +1909,7 @@ function load() {
       if (o.platformTeam == null) o.platformTeam = Number(o.maintFteTotal) || DEFAULTS.platformTeam || 0;
       o.lvl = Object.assign({}, DEFAULTS.lvl, o.lvl || {});
       o.inc = Object.assign({}, DEFAULTS.inc, o.inc || {});
+      o.currency = (o.currency || DEFAULTS.currency || 'EUR').toUpperCase();
       o.override = o.override || {};
       o.uc = o.uc || {};
       o.strategicCases = o.strategicCases || {};
@@ -1909,10 +1918,16 @@ function load() {
       o.initiatives = (o.initiatives && o.initiatives.length) ? o.initiatives : JSON.parse(JSON.stringify(DEFAULTS.initiatives));
       o.riskExclude = o.riskExclude || {};
       o.riskCustom = o.riskCustom || [];
-      o.strategicCustom = o.strategicCustom || [];
+      o.strategicCustom = (o.strategicCustom || []).map((x) => (typeof x === 'string') ? { uc: x, dbtPowers: '', risk: '' } : x);
       o.revenueStreams = (o.revenueStreams && o.revenueStreams.length) ? o.revenueStreams : JSON.parse(JSON.stringify(DEFAULTS.revenueStreams));
       o.supportContracts = (o.supportContracts && o.supportContracts.length) ? o.supportContracts : JSON.parse(JSON.stringify(DEFAULTS.supportContracts || []));
       o.panelOpen = o.panelOpen || {};
+      if (o.wizardVersion == null) {
+        const oldStep = Math.max(0, Number(o.step) || 0);
+        o.step = oldStep >= 2 ? oldStep - 1 : oldStep;
+        o.wizardVersion = 2;
+      }
+      o.step = Math.max(0, Math.min(STEPS.length - 1, Number(o.step) || 0));
       if (o.popEditOpen == null) o.popEditOpen = true;
       if (o.releaseLeadHours == null) o.releaseLeadHours = Math.max(0, (Number(o.requestIterations) || 1) - 1) * (Number(o.engineerBuildHours) || 0);
       if (o.leadTimeReductionPct == null) o.leadTimeReductionPct = DEFAULTS.leadTimeReductionPct;
@@ -1928,6 +1943,8 @@ function load() {
     }
   } catch (e) {}
   const d = JSON.parse(JSON.stringify(DEFAULTS));
+  d.wizardVersion = 2;
+  d.step = Math.max(0, Math.min(STEPS.length - 1, Number(d.step) || 0));
   d.panelOpen = d.panelOpen || {};
   d.impactCategory = d.impactCategory || 'all';
   d.impactDepartment = d.impactDepartment || 'all';
@@ -2031,15 +2048,34 @@ function buildImportMenu(menu) {
   }
   menu.innerHTML = rows.join('');
 }
-const eur = (n) => (isFinite(n) ? n : 0).toLocaleString('de-DE', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 });
+const CURRENCIES = [
+  ['EUR', '€', 'Euro'],
+  ['USD', '$', 'US dollar'],
+  ['GBP', '£', 'British pound'],
+  ['SEK', 'kr', 'Swedish krona'],
+  ['NOK', 'kr', 'Norwegian krone'],
+  ['DKK', 'kr', 'Danish krone'],
+  ['CHF', 'CHF', 'Swiss franc'],
+  ['CAD', '$', 'Canadian dollar'],
+  ['AUD', '$', 'Australian dollar']
+];
+function currencyCode() {
+  const code = String(s.currency || 'EUR').toUpperCase();
+  return CURRENCIES.some(([k]) => k === code) ? code : 'EUR';
+}
+function moneySymbol() {
+  const row = CURRENCIES.find(([k]) => k === currencyCode());
+  return row ? row[1] : currencyCode();
+}
+const eur = (n) => (isFinite(n) ? n : 0).toLocaleString('en-US', { style: 'currency', currency: currencyCode(), maximumFractionDigits: 0 });
 // rounded, illustrative figures for the report (e.g. €3.5M, €480K) so nothing looks falsely precise
 const eurR = (n) => {
-  n = isFinite(n) ? n : 0; const a = Math.abs(n);
-  if (a >= 1e9) return '€' + (Math.round(n / 1e8) / 10) + 'B';
-  if (a >= 1e6) return '€' + (Math.round(n / 1e5) / 10) + 'M';
-  if (a >= 1e4) return '€' + Math.round(n / 1e3) + 'K';
-  if (a >= 1e3) return '€' + (Math.round(n / 1e2) / 10) + 'K';
-  return '€' + Math.round(n).toLocaleString('en-US');
+  n = isFinite(n) ? n : 0; const a = Math.abs(n), sign = n < 0 ? '-' : '', sym = moneySymbol();
+  if (a >= 1e9) return sign + sym + (Math.round(a / 1e8) / 10) + 'B';
+  if (a >= 1e6) return sign + sym + (Math.round(a / 1e5) / 10) + 'M';
+  if (a >= 1e4) return sign + sym + Math.round(a / 1e3) + 'K';
+  if (a >= 1e3) return sign + sym + (Math.round(a / 1e2) / 10) + 'K';
+  return sign + sym + Math.round(a).toLocaleString('en-US');
 };
 const roundSig = (n, sig) => {
   n = isFinite(n) ? n : 0;
@@ -2054,14 +2090,6 @@ const inc = (k) => s.inc[k] !== false;
 const htmlEsc = (t) => String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
 // use a manual override if the user typed one, else the computed value; 0 when excluded
 const ovr = (k, computed) => (inc(k) ? (s.override[k] != null ? s.override[k] : computed) : 0);
-
-const STEPS = ['setup', 'timewaste', 'productivity', 'platform', 'impact', 'summary'];
-const SKIPPABLE = ['timewaste', 'productivity', 'platform', 'impact'];
-const STEP_LABELS = VC_CONFIG.navLabels;
-// grouping of steps into categories for the stepper
-const STEP_CAT = { setup: 'Baseline', timewaste: 'Recovered time', productivity: 'Productivity', platform: 'Savings', impact: 'Business impact', onboarding: 'Time savings', maintenance: 'Time savings',
-  warehouse: 'IT costs', consolidation: 'IT costs', strategic: 'Missed opportunities', compliance: 'Missed opportunities',
-  commercial: 'Business', summary: 'Summary' };
 
 // ---- model -----------------------------------------------------------------
 function compute() {
@@ -2094,7 +2122,7 @@ function compute() {
   driver.onboard = 0; amt.onboard = 0;
   // end-user impact: data consumption time recovered for Data Consumers + optional revenue uplift
   amt.endUserHours = on('endUserHours', usageModel().freedEur);
-  amt.endUserRevenue = s.totalRevenue * ((s.endUserRevenueUplift || 0) / 100);
+  amt.endUserRevenue = (Number(s.dataProductUplift) || 0) * ((Number(s.dbtRevenueShare) || 0) / 100);
   driver.dqReduction = s.dqReduction;
   driver.maintlabor = 0;
   amt.maintlabor = 0;
@@ -2124,7 +2152,7 @@ function compute() {
   const builderKeys = WASTE_KEYS.filter((k) => k !== 'support');
   const widerDiscovery = widerDataDiscoveryModel(M);
   const transformationTimeSavingsHrs = builderKeys.reduce((a, k) => a + (M.recH[k] || 0), 0);
-  const platformTimeSavingsHrs = M.recH.support || 0;
+  const platformTimeSavingsHrs = maintModel().freedH || 0;
   const dataBuilderTimeSavingsHrs = widerDiscovery.recH || 0;
   const dataConsumerTimeSavingsHrs = U.freedH || 0;
   // "Recovered engineering time" = the people building data products (transformation builders + platform + wider data team).
@@ -2177,8 +2205,8 @@ function compute() {
   };
 
   const chapters = {
-    timewaste: capacityTimeSavingsHrs / HOURS_PER_YEAR * sal,
-    platform: computeSavings + amt.consolidation + amt.supportContracts,
+    timewaste: (transformationTimeSavingsHrs + dataBuilderTimeSavingsHrs + onboardHrs + productivityGainsHrs) / HOURS_PER_YEAR * sal,
+    platform: (platformTimeSavingsHrs / HOURS_PER_YEAR * sal) + computeSavings + amt.consolidation + amt.supportContracts,
     enduser: amt.endUserHours + amt.endUserRevenue,
     strategic: 0 // strategic cases are qualitative; revenue uplift is the only business-impact estimate
   };
@@ -2202,7 +2230,9 @@ function esc(t) {
 }
 function numField(label, key, opts) {
   opts = opts || {};
-  const prefix = opts.prefix || '', suffix = opts.suffix || '', step = opts.step || 1;
+  let prefix = opts.prefix || '';
+  if (prefix === '€') prefix = moneySymbol();
+  const suffix = opts.suffix || '', step = opts.step || 1;
   return `<label class="num-field">${label ? `<span class="num-label">${label}${opts.tip ? help(opts.tip) : ''}</span>` : ''}
     <div class="num-input${opts.cls ? ' ' + opts.cls.trim() : ''}">${prefix ? `<span class="affix">${prefix}</span>` : ''}
       <input type="number" step="${step}" value="${s[key]}" data-key="${key}" />
@@ -2813,6 +2843,55 @@ function pModel() {
   const onboardMult = engCapH > 0 ? combined / engCapH : 1;
   return { engCapH, analystH, analysts, addP, onboardPct, analystDevPct, combined, dbtEff, upliftH, totalOut, mult, reclaimMult, onboardMult, effPct: Math.round((dbtEff - 1) * 100), prodHrs: M.prodHrs };
 }
+function prodOutputViewModel(P) {
+  P = P || pModel();
+  const hpy = HOURS_PER_YEAR;
+  const teamFTE = Math.max(0, Number(s.devs) || 0);
+  const reclaimedTeamFTE = teamFTE * P.reclaimMult;
+  const onboardFTE = P.analystH / hpy;
+  const newCapFTE = reclaimedTeamFTE + onboardFTE;
+  const totalOutFTE = newCapFTE * P.dbtEff;
+  const newCapMult = teamFTE > 0 ? newCapFTE / teamFTE : 1;
+  const totalMult = teamFTE > 0 ? totalOutFTE / teamFTE : 1;
+  const fmtFTE = (v) => v >= 10 ? Math.round(v).toLocaleString('en-US') : (Math.round(v * 10) / 10).toString();
+  const upl = (mult) => (mult - 1 >= 0 ? '+' : '') + Math.round((mult - 1) * 100) + '%';
+  return { P, teamFTE, reclaimedTeamFTE, onboardFTE, newCapFTE, totalOutFTE, newCapMult, totalMult, fmtFTE, upl };
+}
+function prodOutputKpis(V, onboardSlider) {
+  V = V || prodOutputViewModel();
+  return {
+    reclaimed: {
+      label: 'Reclaimed engineering capacity',
+      value: V.upl(V.P.reclaimMult),
+      sub: `${V.fmtFTE(V.teamFTE)} → ${V.fmtFTE(V.reclaimedTeamFTE)} FTE data team · ${V.P.reclaimMult.toFixed(1)}× output`
+    },
+    onboard: {
+      label: 'Capacity from onboarded users',
+      value: '+' + V.fmtFTE(V.onboardFTE) + ' FTE',
+      sub: onboardSlider || ''
+    },
+    newcap: {
+      label: 'New building capacity',
+      value: V.fmtFTE(V.newCapFTE) + ' FTE',
+      sub: `${V.upl(V.newCapMult)} vs your ${V.fmtFTE(V.teamFTE)}-FTE data team`
+    },
+    newcapmult: {
+      label: 'New building capacity',
+      value: V.upl(V.newCapMult),
+      sub: 'additional build capacity from above'
+    },
+    dbteff: {
+      label: 'Productivity gains with dbt platform',
+      value: V.P.dbtEff.toFixed(1) + '×',
+      sub: `Benchmark: ${effComment(V.P.dbtEff).replace(/^Benchmark: /, '')}`
+    },
+    totalout: {
+      label: 'Total effective output',
+      value: V.upl(V.totalMult),
+      sub: `${V.fmtFTE(V.totalOutFTE)} FTE-equivalent · ${V.totalMult.toFixed(1)}× your ${V.fmtFTE(V.teamFTE)}-FTE data team`
+    }
+  };
+}
 const PSRC = {
   engcap: [FM('productivity', 'engineeringCapacity', 'label', 'Reclaimed engineering capacity'), ALLOC.productive[1]],
   analyst: [FM('productivity', 'onboardedAnalysts', 'label', 'Additional onboarded users'), ALLOC.analyst[1]]
@@ -2879,8 +2958,8 @@ function prodTable() {
   // engineering capacity (read-only, from Time waste)
   const engRow = `<tr class="trow${open('engcap') ? ' open' : ''}" data-prow="engcap">
       <td class="tbl-cat"><span class="tbl-chev">▸</span><span class="a2-dot" style="background:${ALLOC.productive[1]}"></span><span class="tbl-nm">${FM('productivity', 'engineeringCapacity', 'label', 'Reclaimed engineering capacity')}</span></td>
-      <td class="tbl-kept">from Recovered time</td><td class="tbl-h reall">${H_(P.engCapH)}</td><td class="tbl-h">productive h/yr</td></tr>`
-    + (open('engcap') ? detail('engcap', `<div class="tdet-h">Reclaimed engineering capacity</div><p class="tdet-note">The productive build time your engineers get back on the <b>Recovered time</b> step — kept work plus everything reallocated from low-value activities. Edit it there; it flows straight into output here.</p>`) : '');
+      <td class="tbl-kept">from Data Team assumptions</td><td class="tbl-h reall">${H_(P.engCapH)}</td><td class="tbl-h">productive h/yr</td></tr>`
+    + (open('engcap') ? detail('engcap', `<div class="tdet-h">Reclaimed engineering capacity</div><p class="tdet-note">The productive build time your engineers get back in the <b>Data Team</b> step — kept work plus everything reallocated from low-value activities. Edit it there; it flows straight into output here.</p>`) : '');
   const anaRow = `<tr class="trow${open('analyst') ? ' open' : ''}" data-prow="analyst">
       <td class="tbl-cat"><span class="tbl-chev">▸</span><span class="a2-dot" style="background:${ALLOC.analyst[1]}"></span><span class="tbl-nm">${FM('productivity', 'onboardedAnalysts', 'label', 'Additional onboarded users')}</span></td>
       <td>${num('onboardpct', P.onboardPct, 5)} <span class="tbl-h" style="margin-left:6px">onboard · ${num('analystdev', P.analystDevPct, 5)} dev</span></td><td class="tbl-h reall">${H_(P.analystH)}</td><td class="tbl-h">added h/yr · ${P.addP} of ${P.analysts.toLocaleString('en-US')}</td></tr>`
@@ -2896,51 +2975,42 @@ function prodTable() {
 }
 function prodSection() {
   const P = pModel();
-  const hpy = HOURS_PER_YEAR, CYAN = ALLOC.analyst[1];
-  // Everything is expressed against the entire data team, in FTEs.
-  const teamFTE = Math.max(0, Number(s.devs) || 0);           // whole data team today
-  const reclaimedTeamFTE = teamFTE * P.reclaimMult;           // team scaled by the reclaim multiple
-  const onboardFTE = P.analystH / hpy;                        // onboarded users' build capacity
-  const newCapFTE = reclaimedTeamFTE + onboardFTE;            // combined new building capacity
-  const totalOutFTE = newCapFTE * P.dbtEff;                   // after dbt productivity gains
-  const fmtFTE = (v) => v >= 10 ? Math.round(v).toLocaleString('en-US') : (Math.round(v * 10) / 10).toString();
-  const upl = (mult) => (mult - 1 >= 0 ? '+' : '') + Math.round((mult - 1) * 100) + '%';
-  const newCapMult = teamFTE > 0 ? newCapFTE / teamFTE : 1;
-  const totalMult = teamFTE > 0 ? totalOutFTE / teamFTE : 1;
-  const outKpi = (label, value, sub, cls) => `<div class="out-kpi ${cls || ''}">
+  const V = prodOutputViewModel(P), CYAN = ALLOC.analyst[1];
+  const outKpi = (label, value, sub, cls, key) => `<div class="out-kpi ${cls || ''}">
       <div class="out-kpi-label">${label}</div>
-      <div class="out-kpi-value">${value}</div>
-      <div class="out-kpi-sub">${sub}</div>
+      <div class="out-kpi-value"${key ? ` data-outkpi="${key}"` : ''}>${value}</div>
+      <div class="out-kpi-sub"${key ? ` data-outkpisub="${key}"` : ''}>${sub}</div>
     </div>`;
   // slider sets how much of their year onboarded users spend building transformations
   const onboardSlider = `<div class="kpi-slide" data-stop>
       <input class="alloc-slider" type="range" min="0" max="100" step="5" value="${P.analystDevPct}" data-analystdev style="--c:${CYAN}" />
       <div class="kpi-slide-cap"><span>${P.addP.toLocaleString('en-US')} users onboarded</span><b>${P.analystDevPct}% building</b></div>
     </div>`;
+  const K = prodOutputKpis(V, onboardSlider);
   // Row 1 — build the new transformation-building capacity, in whole-team FTEs
   const capRow = `<div class="out-kpis out-kpis-3">
-      ${outKpi('Reclaimed engineering capacity', upl(P.reclaimMult), `${fmtFTE(teamFTE)} → ${fmtFTE(reclaimedTeamFTE)} FTE data team · ${P.reclaimMult.toFixed(1)}× output`)}
+      ${outKpi(K.reclaimed.label, K.reclaimed.value, K.reclaimed.sub, '', 'reclaimed')}
       <div class="out-op">+</div>
-      ${outKpi('Capacity from onboarded users', '+' + fmtFTE(onboardFTE) + ' FTE', onboardSlider)}
+      ${outKpi(K.onboard.label, K.onboard.value, K.onboard.sub, '', 'onboard')}
       <div class="out-op equals">=</div>
-      ${outKpi('New building capacity', fmtFTE(newCapFTE) + ' FTE', `${upl(newCapMult)} vs your ${fmtFTE(teamFTE)}-FTE data team`, 'total')}
+      ${outKpi(K.newcap.label, K.newcap.value, K.newcap.sub, 'total', 'newcap')}
     </div>`;
   // Row 2 — apply dbt productivity gains → total output vs the data team today
   const outRow = `<div class="out-kpis out-kpis-3">
-      ${outKpi('New building capacity', upl(newCapMult), 'additional build capacity from above', 'carry')}
+      ${outKpi(K.newcapmult.label, K.newcapmult.value, K.newcapmult.sub, 'carry', 'newcapmult')}
       <div class="out-op">×</div>
-      ${outKpi('Productivity gains with dbt platform', P.dbtEff.toFixed(1) + '×', `Benchmark: ${effComment(P.dbtEff).replace(/^Benchmark: /, '')}`)}
+      ${outKpi(K.dbteff.label, K.dbteff.value, K.dbteff.sub, '', 'dbteff')}
       <div class="out-op equals">=</div>
-      ${outKpi('Total effective output', upl(totalMult), `${fmtFTE(totalOutFTE)} FTE-equivalent · ${totalMult.toFixed(1)}× your ${fmtFTE(teamFTE)}-FTE data team`, 'total')}
+      ${outKpi(K.totalout.label, K.totalout.value, K.totalout.sub, 'total', 'totalout')}
     </div>`;
   const kpis = `${capRow}${outRow}`;
   return `${kpiPanel(
     'Effective output',
     'Reclaimed engineering capacity plus onboarded-user capacity, multiplied by productivity gains.',
     {
-      num: upl(totalMult),
+      num: V.upl(V.totalMult),
       label: FM('productivity', 'effectiveOutput', 'label', 'Effective output'),
-      sub: `Uplift vs your ${fmtFTE(teamFTE)}-FTE data team today`,
+      sub: `Uplift vs your ${V.fmtFTE(V.teamFTE)}-FTE data team today`,
       color: ALLOC.productive[1]
     },
     `${kpis}${devAccelControl(P)}`
@@ -3384,7 +3454,7 @@ function computeSavingsTable() {
   return `<div class="tbl-wrap">
     <div class="tbl-top"><div class="tbl-title">Compute savings <span>efficiency on the annual warehouse/platform spend from ${fromLabel}</span></div></div>
     <table class="tbl">
-      <thead><tr><th>Item</th><th>Annual spend</th><th>Saved</th><th class="reall">€ / yr</th></tr></thead>
+      <thead><tr><th>Item</th><th>Annual spend</th><th>Saved</th><th class="reall">${moneySymbol()} / yr</th></tr></thead>
       <tbody>${computeRow}</tbody>
     </table>
     <div class="tbl-foot"><label class="tbl-other" style="margin-left:auto">Compute savings <b style="color:var(--good)">${eurR(HS.computeOn ? HS.computeSav : 0)} / yr</b></label></div>
@@ -3405,7 +3475,7 @@ function softwareContractsTable() {
     <div class="tbl-top"><div class="tbl-title">Software contracts <span>tooling that can be reduced or removed, seeded from ${fromLabel}</span></div></div>
     <div class="plat-cards" style="margin:2px 0 14px">${retireCards()}</div>
     <table class="tbl">
-      <thead><tr><th>Item</th><th colspan="2">Detail</th><th class="reall">€ / yr</th></tr></thead>
+      <thead><tr><th>Item</th><th colspan="2">Detail</th><th class="reall">${moneySymbol()} / yr</th></tr></thead>
       <tbody>${HS.tools.map(toolRow).join('')}</tbody>
     </table>
     <div class="tbl-foot" id="tool-editor"><button class="tool-add" id="tool-add">+ Add software contract</button>
@@ -3426,7 +3496,7 @@ function supportContractsTable() {
   return `<div class="tbl-wrap">
     <div class="tbl-top"><div class="tbl-title">Support contracts <span>outsourced support reduced or removed with dbt Platform</span></div></div>
     <table class="tbl">
-      <thead><tr><th>Contract</th><th colspan="2">Detail</th><th class="reall">€ / yr</th></tr></thead>
+      <thead><tr><th>Contract</th><th colspan="2">Detail</th><th class="reall">${moneySymbol()} / yr</th></tr></thead>
       <tbody>${HS.supportContracts.map(row).join('')}</tbody>
     </table>
     <div class="tbl-foot" id="support-editor"><button class="tool-add" id="support-add">+ Add support contract</button>
@@ -3521,20 +3591,19 @@ function roleDonutRow(color, eyebrow, title, sub, primary, donut) {
 function groupDonutSection(rows) {
   return `<div class="pop2"><div class="pop-adoption"><div class="pop-hero"><div class="pop-role-stack">${rows.join('')}</div></div></div></div>`;
 }
-function timeWasteWaterfalls() {
+function timeWasteWaterfalls(opts) {
+  opts = opts || {};
   const M = skModel(), G = groupRecovery(), U = usageModel(), WD = G.widerDiscovery || widerDataDiscoveryModel(M);
   const fteLabel = (h) => {
     const fte = Math.max(0, (Number(h) || 0) / HOURS_PER_YEAR);
     return (fte >= 10 ? Math.round(fte).toLocaleString('en-US') : fte.toFixed(1)) + ' FTE';
   };
   const short = (label) => label.length > 24 ? label.slice(0, 23) + '…' : label;
-  const groups = [
+  const groups = opts.groups || [
     { name: 'Transformation Builders', items: (G.builderKeys || []).map((k) => ({ key: k, type: 'alloc', label: aName(k), value: M.recH[k] || 0, color: ALLOC[k][1] })) },
-    { name: 'All Impacted Groups', items: [
+    { name: 'Data Team Total', items: [
       { key: 'buildersTotal', label: 'Transformation Builders', value: G.buildersH || 0, color: '#ff694a' },
-      { key: 'platformTotal', label: 'Platform Team', value: G.platformH || 0, color: '#2dd4bf' },
-      { key: 'widerTotal', label: 'Wider Data Team', value: WD.recH || 0, color: '#22d3ee' },
-      { key: 'consumersTotal', label: 'Data Consumers', value: U.freedH || 0, color: '#2b6fff' }
+      { key: 'widerTotal', label: 'Wider Data Team', value: WD.recH || 0, color: '#22d3ee' }
     ] }
   ];
   const card = (g) => {
@@ -3571,7 +3640,7 @@ function timeWasteWaterfalls() {
   return `<div class="pop-bench-visual tw-waterfall">
     <div class="pop-bench-visual-head">
       <div class="pop-bench-visual-title">Recovered time buildup</div>
-      <div class="pop-bench-visual-note">Transformation Builder activities on the left; total recovered time by impacted group on the right.</div>
+      <div class="pop-bench-visual-note">${htmlEsc(opts.note || 'Transformation Builder activities on the left; total recovered time by data-team group on the right.')}</div>
     </div>
     <div class="wf-grid">${groups.map(card).join('')}</div>
   </div>`;
@@ -3617,11 +3686,12 @@ function allocSection(opts) {
       ${metric('+' + hK(gainedH) + ' h', FM('dataTransformation', 'engineeringTimeFreed', 'label', 'Engineering time freed / yr'), FM('dataTransformation', 'engineeringTimeFreed', 'sub', 'Reinvested into productive work'), ALLOC.productive[1], 'gained')}
     </div>`;
   // narrative lives in the step hero; waterfall charts summarize recovered time before editable assumptions.
-  return `${timeWasteWaterfalls()}${opts.basis || ''}${assumpTable()}`;
+  return `${timeWasteWaterfalls(opts.waterfall || {})}${opts.basis || ''}${assumpTable(opts.assumptions || {})}`;
 }
 // editable assumptions table — drives the Sankey and the metrics above; everything recomputes on edit.
 // each row expands to show the industry/tool baseline (colour-coded) and how dbt wins the time back.
-function assumpTable() {
+function assumpTable(opts) {
+  opts = opts || {};
   const M = skModel();
   const U = usageModel();
   const WD = widerDataDiscoveryModel(M);
@@ -3631,7 +3701,7 @@ function assumpTable() {
   const groupCount = (n) => Math.max(0, Math.round(Number(n) || 0)).toLocaleString('en-US');
   const FTE_ = (h) => h > HOURS_PER_YEAR * 0.02 ? (h / HOURS_PER_YEAR).toFixed(1) + ' FTE' : '—';
   // Shared 4-group structure (kept identical to the baseline editor via baselineGroups()).
-  const groups = baselineGroups();
+  const groups = baselineGroups().filter((g) => !opts.groupNames || opts.groupNames.includes(g.name));
   const flagged = (k) => !!(s.allocFlags && s.allocFlags[k]);
   const groupRow = (name, count, color) => `<tr class="tbl-group-row"><td colspan="5"><span class="tbl-group-label" style="border-left:3px solid ${color};padding-left:8px">${name}<b>${count} ppl affected</b></span></td></tr>`;
   const nameCell = (k) => `<span class="tbl-task"><span class="tbl-nm">${htmlEsc(aName(k))}${flagged(k) ? ' <span class="val-warn" title="Needs further validation">⚠</span>' : ''}</span>${ALLOC[k] && ALLOC[k][2] ? `<span class="tbl-desc">${htmlEsc(ALLOC[k][2])}</span>` : ''}</span>`;
@@ -3761,6 +3831,7 @@ function heroSnapshot(story, opts) {
   const industrySelect = `<select class="${miss(!s.industry)}" data-select="industry"><option value="">Select industry</option>${Object.keys(INDUSTRIES).sort((a, b) => INDUSTRIES[a].label.localeCompare(INDUSTRIES[b].label)).map((k) => `<option value="${k}" ${s.industry === k ? 'selected' : ''}>${INDUSTRIES[k].label.replace(/ \(.*\)/, '')}</option>`).join('')}</select>`;
   const platformSelect = `<select class="${miss(!s.dataPlatform)}" data-select="dataPlatform"><option value="">Select platform</option>${PLATFORMS.map(([name]) => `<option value="${name}" ${s.dataPlatform === name ? 'selected' : ''}>${name}</option>`).join('')}</select>`;
   const baselineSelect = `<select class="${miss(!s.baseline)}" data-baseline-select><option value="">Select baseline</option>${Object.keys(BASELINES).map((k) => `<option value="${k}" ${s.baseline === k ? 'selected' : ''}>${blabel(k)}</option>`).join('')}</select>`;
+  const currencySelect = `<select data-select="currency">${CURRENCIES.map(([code, symbol, label]) => `<option value="${code}" ${currencyCode() === code ? 'selected' : ''}>${code} (${symbol}) · ${label}</option>`).join('')}</select>`;
   // current-state time split (% of total, matching the baseline editor)
   const other0 = Number(s.timeAlloc.other) || 0, transDen0 = Math.max(0, 100 - other0);
   const bp = (k) => Math.round(transDen0 * (Number(s.timeAlloc[k]) || 0) / 100);
@@ -3773,7 +3844,7 @@ function heroSnapshot(story, opts) {
       <div class="tw-narrative-kicker" style="margin-top:16px">Current state</div>
       <ul class="tw-story-list">
         <li><span class="tws-dot" style="background:#ff694a"></span><b class="n-builders">${fmt(builders)} Transformation Builders</b> spend <b class="n-builders">${dbtActPct}%</b> of their time on dbt work — <b class="n-onboard">${buildPct}%</b> building, <b class="n-uplift">${adjPct}%</b> on overhead, incidents, and releases.</li>
-        <li><span class="tws-dot" style="background:#22d3ee"></span><b class="n-tech">${fmt(analysts)} in the Wider Data Team</b> lose time to redundant work — rebuilding assets that could be reused — recovered in the Recovered time step.</li>
+        <li><span class="tws-dot" style="background:#22d3ee"></span><b class="n-tech">${fmt(analysts)} in the Wider Data Team</b> lose time to redundant work — rebuilding assets that could be reused — recovered in the Data Team step.</li>
         <li><span class="tws-dot" style="background:#2b6fff"></span><b class="n-consumers">${fmt(dataConsumers)} Data Consumers</b> spend <b class="n-consumers">${consFindPct}%</b> of their time finding and validating trusted data.</li>
       </ul>`;
   const storyHtml = story != null ? story : defaultStory;
@@ -3793,6 +3864,7 @@ function heroSnapshot(story, opts) {
             <label class="pop-team-field select"><span class="pop-team-label">Compare against</span><span class="pop-team-value">${baselineSelect}</span></label>
             <label class="pop-team-field select"><span class="pop-team-label">Data platform</span><span class="pop-team-value">${platformSelect}</span></label>
             <label class="pop-team-field"><span class="pop-team-label">Revenue base</span><span class="pop-team-value"><input class="pop-role-input" type="number" min="0" step="10000000" value="${s.totalRevenue}" data-key="totalRevenue" /></span></label>
+            <label class="pop-team-field select"><span class="pop-team-label">Currency</span><span class="pop-team-value">${currencySelect}</span></label>
             <label class="pop-team-field"><span class="pop-team-label">Cost / employee</span><span class="pop-team-value"><input class="pop-role-input" type="number" min="0" step="5000" value="${s.costPerEmployee}" data-key="costPerEmployee" /></span></label>
             <label class="pop-team-field"><span class="pop-team-label">Company employees</span><span class="pop-team-value"><input class="pop-total-edit" type="number" min="0" step="100" value="${s.allEmployees}" data-popnum="allEmployees" /></span><span class="pop2-warn" data-popwarn></span></label>
             <label class="pop-team-field blue"><span class="pop-team-label">People regularly consuming data</span><span class="pop-team-value"><input class="pop-role-input" type="number" min="0" step="10" value="${dataConsumers}" data-consumercount="dataConsumers" /><span class="pop-team-unit">people</span></span></label>
@@ -3813,20 +3885,21 @@ function stepStory(id) {
   const years = Math.max(0, Number(s.dbtLicenseYears) || 0);
   const yearsLabel = `${years.toLocaleString('en-US', { maximumFractionDigits: 1 })} ${years === 1 ? 'year' : 'years'}`;
   if (id === 'timewaste') {
-    const M = skModel(), G = groupRecovery(), U = usageModel();
-    const pctOfBuilders = peopleBuilding > 0 ? Math.round(G.totalFte / peopleBuilding * 100) : 0;
-    const consRecPct = U.totalH > 0 ? Math.round(U.freedH / U.totalH * 100) : 0;
+    const M = skModel(), G = groupRecovery();
     const WD = G.widerDiscovery || widerDataDiscoveryModel(M);
     const bKeys = G.builderKeys || [];
     const bWaste = bKeys.reduce((a, k) => a + (M.wHrs[k] || 0), 0);
     const bRec = bKeys.reduce((a, k) => a + (M.recH[k] || 0), 0);
     const builderCutPct = bWaste > 0 ? Math.round(bRec / bWaste * 100) : 0;
-    return `<p class="setup-story">Based on the assumptions entered for <b class="n-client">${client}</b>, the model recovers <b class="n-onboard">${f1(G.totalFte)} FTE</b> annually, equivalent to <b class="n-uplift">${pctOfBuilders}%</b> of everyone building data products.</p>
+    const dataTeamFte = G.buildersFte + G.dataTeamFte;
+    const dataTeamPeople = devs + ana;
+    const pctOfDataTeam = dataTeamPeople > 0 ? Math.round(dataTeamFte / dataTeamPeople * 100) : 0;
+    const P = pModel();
+    return `<p class="setup-story">Based on the assumptions entered for <b class="n-client">${client}</b>, dbt Platform recovers <b class="n-onboard">${f1(dataTeamFte)} FTE</b> annually for the data team, equivalent to <b class="n-uplift">${pctOfDataTeam}%</b> of Transformation Builders plus the Wider Data Team.</p>
       <ul class="tw-story-list">
-        <li><span class="tws-dot" style="background:#2b6fff"></span><b class="n-consumers">Data Consumers:</b> <b class="n-onboard">${f1(G.consumersFte)} FTE</b> from <b class="n-consumers">${consRecPct}%</b> less time spent finding trusted data.</li>
-        <li><span class="tws-dot" style="background:#22d3ee"></span><b class="n-tech">Wider Data Team:</b> <b class="n-onboard">${f1(G.dataTeamFte)} FTE</b> from recovering <b class="n-tech">${Math.round(WD.recPct)}%</b> of time lost to missing reusable assets and enablement for analysts and other data-asset builders, excluding Transformation Builders.</li>
-        <li><span class="tws-dot" style="background:#2dd4bf"></span><b class="n-platform">Platform Team:</b> <b class="n-onboard">${f1(G.platformFte)} FTE</b> from reduced platform operations and support.</li>
         <li><span class="tws-dot" style="background:#ff694a"></span><b class="n-builders">Transformation Builders:</b> <b class="n-onboard">${f1(G.buildersFte)} FTE</b> from recovering <b class="n-builders">${builderCutPct}%</b> of time spent on dbt-related activities.</li>
+        <li><span class="tws-dot" style="background:#22d3ee"></span><b class="n-tech">Wider Data Team:</b> <b class="n-onboard">${f1(G.dataTeamFte)} FTE</b> from recovering <b class="n-tech">${Math.round(WD.recPct)}%</b> of time lost to missing reusable assets and enablement.</li>
+        <li><span class="tws-dot" style="background:#3fb950"></span><b class="n-faster">Productivity:</b> existing and newly onboarded builders reach <b class="n-faster">${P.mult.toFixed(1)}×</b> effective output.</li>
       </ul>`;
   }
   if (id === 'productivity') {
@@ -3850,28 +3923,30 @@ function stepStory(id) {
       </div>`;
   }
   if (id === 'platform') {
-    const HS = hsModel(), G = groupRecovery();
-    const engFte = G.buildersFte + G.platformFte + G.dataTeamFte, engValue = engFte * (Number(s.costPerEmployee) || 0);
+    const HS = hsModel(), Mt = maintModel();
     const contracts = HS.tools.filter((t) => t.cost > 0).length + HS.supportContracts.filter((t) => t.cost > 0).length;
     const sw = HS.softwareOn ? HS.consolidation : 0, sup = HS.supportOn ? HS.supportTotal : 0, comp = HS.computeOn ? HS.computeSav : 0;
-    const total = engValue + sw + sup + comp;
-    return `<p class="setup-story">For <b class="n-client">${client}</b>, the technical improvements above translate directly into annual savings before any business impact is considered.</p>
+    const maintFte = Mt.freedH / HOURS_PER_YEAR;
+    const total = sw + sup + comp;
+    return `<p class="setup-story">For <b class="n-client">${client}</b>, Platform value combines time recovered from maintaining transformation infrastructure with direct cash savings from consolidation and smarter compute.</p>
       <ul class="tw-story-list">
-        <li><span class="tws-dot" style="background:#3fb950"></span><b class="n-onboard">Engineering productivity:</b> <b class="n-onboard">${f1(engFte)} FTE</b> × fully loaded cost per employee = <b class="n-revenue">${eurR(engValue)}</b>.</li>
+        <li><span class="tws-dot" style="background:#14b8a6"></span><b class="n-platform">Platform Team:</b> <b class="n-onboard">${f1(maintFte)} FTE</b> recovered from operations, support, infrastructure, and enablement work.</li>
         <li><span class="tws-dot" style="background:#d97757"></span><b class="n-builders">Platform consolidation:</b> Replace <b class="n-builders">${contracts}</b> software and support contracts = <b class="n-revenue">${eurR(sw)}</b> software + <b class="n-revenue">${eurR(sup)}</b> support savings.</li>
         <li><span class="tws-dot" style="background:#2dd4bf"></span><b class="n-platform">Smarter compute:</b> Improved orchestration, incremental processing, and warehouse optimization = <b class="n-revenue">${eurR(comp)}</b> lower compute costs.</li>
-        <li><span class="tws-dot" style="background:#3fb950"></span><b class="n-onboard">Total annual savings:</b> <b class="n-revenue">${eurR(total)}</b>.</li>
+        <li><span class="tws-dot" style="background:#3fb950"></span><b class="n-onboard">Direct annual platform savings:</b> <b class="n-revenue">${eurR(total)}</b>.</li>
       </ul>`;
   }
   if (id === 'impact') {
     const m = compute();
+    const U = usageModel();
     const ind = s.industry && INDUSTRIES[s.industry];
     const cases = ind ? industryCases(s.industry).filter(useCaseEnabled).length : 0;
-    return `<p class="setup-story">Beyond direct savings, <b class="n-client">${client}</b> can enable additional business use cases through more trusted and timely data.</p>
+    return `<p class="setup-story">For the business, <b class="n-client">${client}</b> gets time back for data consumers and a clearer path to trusted, timely data use cases.</p>
       <ul class="tw-story-list">
+        <li><span class="tws-dot" style="background:#2b6fff"></span><b class="n-consumers">Business users:</b> <b class="n-onboard">${f1(U.freedH / HOURS_PER_YEAR)} FTE</b> recovered from less time finding, checking, and reconciling data.</li>
         <li><span class="tws-dot" style="background:#2dd4bf"></span><b class="n-faster">${m.extraPct}%</b> faster data updates and <b class="n-incidents">${s.dqReduction}%</b> fewer data quality incidents.</li>
         <li><span class="tws-dot" style="background:#22d3ee"></span><b class="n-cases">${fmt(cases)}</b> additional AI and data use cases enabled.</li>
-        <li><span class="tws-dot" style="background:#3fb950"></span><b class="n-uplift">${s.endUserRevenueUplift}%</b> revenue uplift applied to <b class="n-revbase">${eurR(s.totalRevenue)}</b> annual revenue.</li>
+        <li><span class="tws-dot" style="background:#3fb950"></span>dbt credited with <b class="n-uplift">${s.dbtRevenueShare}%</b> of <b class="n-revbase">${eurR(s.dataProductUplift)}</b> in data-driven revenue uplift.</li>
         <li><span class="tws-dot" style="background:#3fb950"></span><b class="n-onboard">Estimated annual business impact:</b> <b class="n-revenue">${eurR(m.amt.endUserRevenue)}</b>.</li>
       </ul>`;
   }
@@ -3925,7 +4000,7 @@ function renderStep(id) {
         <div>
           <div class="setup-kicker">Business case calculator</div>
           <h1>${stepCopy('setup').title}</h1>
-          <p class="setup-goal-explain"><b class="g-goal">Goal:</b> Build a business case for dbt Platform by quantifying <b class="g-time">Recovered time</b>, <b class="g-prod">Productivity</b>, <b class="g-quality">Data quality</b>, <b class="g-savings">Savings</b>, and <b class="g-impact">Business impact</b> using your organization's data and assumptions.</p>
+          <p class="setup-goal-explain"><b class="g-goal">Goal:</b> Build a business case for dbt Platform by quantifying <b class="g-time">Data Team capacity</b>, <b class="g-savings">Platform efficiency</b>, and <b class="g-impact">Business impact</b> using your organization's data and assumptions.</p>
           ${heroSnapshot()}
         </div>
       </div>
@@ -3943,15 +4018,14 @@ function renderStep(id) {
     return stepShell(stepCopy('timewaste').title, stepCopy('timewaste').lede,
       `<section class="setup-panel">
         <div class="setup-panel-head">
-          <h2 class="sec">How ${s.client ? htmlEsc(s.client) : 'your organisation'} recovers time waste with dbt</h2>
+          <h2 class="sec">How ${s.client ? htmlEsc(s.client) : 'your organisation'} increases data-team capacity</h2>
         </div>
-        ${allocSection()}
-      </section>`);
-  }
-  if (id === 'productivity') {
-    return stepShell(stepCopy('productivity').title, stepCopy('productivity').lede,
-      `${prodSection()}
-      ${dataAssetPanels()}`);
+        ${allocSection({
+          assumptions: { groupNames: ['Transformation Builders', 'Wider Data Team'] },
+          waterfall: { note: 'Transformation Builder activities on the left; total recovered time across Transformation Builders and the Wider Data Team on the right.' }
+        })}
+      </section>
+      ${prodSection()}`);
   }
   if (id === 'platform') {
     ensureTools();
@@ -3959,7 +4033,10 @@ function renderStep(id) {
     const setupAvoided = `<div class="entries">${entryVal('setup', 'Migration cost avoided', 'One-time stand-up of self-hosted infra, CI, and access control you skip entirely.', 'setupCostAvoided', { prefix: '€', step: 10000 })}</div>
       <p class="note">The migration cost is one-time, shown separately on the summary, not in the yearly figure.</p>`;
     return stepShell(stepCopy('platform').title, stepCopy('platform').lede,
-      `${hsSection()}
+      `${kpiPanel('Platform team time', 'Reduced effort maintaining transformation infrastructure.',
+        { num: `${maintModel().freedH > 0 ? (maintModel().freedH / HOURS_PER_YEAR).toFixed(1) : '0.0'} FTE`, label: 'Platform time recovered / yr', sub: 'Operations and support handed to the managed platform', color: '#14b8a6' },
+        maintSection({ metrics: false }))}
+      ${hsSection()}
       ${s.baseline === 'dbt-core' ? editPanel('Migration', HT('setupAvoided'), setupAvoided) : ''}`);
   }
   if (id === 'impact') {
@@ -3994,9 +4071,10 @@ function renderStep(id) {
       <div style="margin-top:6px">${caseCards}</div>
       <div class="tool-editor" id="strat-editor" style="margin-top:14px">${stratRows()}
         <button class="tool-add" id="strat-add">+ Add your own use case</button></div>
-      <p class="note" style="margin:16px 0 8px">Given faster data updates, fewer incidents, and the use cases above, how much revenue uplift could your organisation see?</p>
-      <div class="field-grid" style="max-width:340px">
-        ${numField('Revenue uplift', 'endUserRevenueUplift', { suffix: '%', step: 0.5 })}
+      <p class="note" style="margin:16px 0 8px">Estimate the total annual revenue uplift from delivering better data products — AI use cases, better decision support, reverse ETL, and the outcomes above — then how much of it is attributable to dbt.</p>
+      <div class="field-grid" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr));max-width:560px">
+        ${numField('Total revenue uplift from better data', 'dataProductUplift', { prefix: '€', step: 1000000 })}
+        ${numField('dbt share of that uplift', 'dbtRevenueShare', { suffix: '%', step: 5 })}
       </div>
       <p class="note" data-eurev style="margin-top:8px"></p>`;
     const compliance = `<p class="note" style="margin:0 0 10px">Include only the regulatory regimes relevant to this customer.</p>
@@ -4008,7 +4086,11 @@ function renderStep(id) {
       <div class="field-grid" style="max-width:340px">${numField('Total annual exposure (fines / restatement)', 'complianceExposure', { prefix: '€', step: 50000 })}</div>
       ${relevantRegs().length ? `<p class="note">A reporting error under ${relevantRegs().slice(0, 2).join(' or ')} can mean fines, restatements, or lost licence to operate. Tested, documented, lineage-tracked data lowers those odds.</p>` : ''}`;
     return stepShell(stepCopy('impact').title, stepCopy('impact').lede,
-      `${kpiPanel('Business impact', 'Faster data updates, fewer incidents, relevant use cases, and one revenue-uplift estimate.', {
+      `${kpiPanel('Business-user time', 'Time returned to people who consume and use data.',
+        { num: `${usageModel().freedH > 0 ? (usageModel().freedH / HOURS_PER_YEAR).toFixed(1) : '0.0'} FTE`, label: 'Business time recovered / yr', sub: 'Finding, checking, and reconciling data', color: '#2b6fff' },
+        usageSection({ metrics: false }))}
+      ${dataAssetPanels()}
+      ${kpiPanel('Business impact', 'Faster data updates, fewer incidents, relevant use cases, and one revenue-uplift estimate.', {
         num: eurR(m2.amt.endUserRevenue),
         label: 'Revenue uplift / yr',
         sub: `+${m2.extraPct}% delivery · ${s.dqReduction}% fewer incidents`,
@@ -4044,7 +4126,7 @@ function stepShell(title, lede, body) {
 function toolRows() {
   return s.tools.map((t, i) => `<div class="tool-row">
     <input class="tool-name" placeholder="Tool / license" value="${String(t.name).replace(/"/g, '&quot;')}" data-tool="${i}" data-field="name" />
-    <div class="num-input tool-cost"><span class="affix">€</span><input type="number" step="5000" value="${t.cost}" data-tool="${i}" data-field="cost" /></div>
+    <div class="num-input tool-cost"><span class="affix">${moneySymbol()}</span><input type="number" step="5000" value="${t.cost}" data-tool="${i}" data-field="cost" /></div>
     <button class="tool-del" data-del="${i}" title="Remove">×</button></div>`).join('');
 }
 // icon picker for adjacent tooling dbt consolidates (styled like the platform picker)
@@ -4065,9 +4147,15 @@ function initRows() {
 }
 // editable text-only list (customer-specific strategic benefits)
 function stratRows() {
-  return (s.strategicCustom || []).map((name, i) => `<div class="tool-row">
-    <input class="tool-name" placeholder="Strategic benefit" value="${String(name).replace(/"/g, '&quot;')}" data-strat="${i}" />
-    <button class="tool-del" data-stratdel="${i}" title="Remove">×</button></div>`).join('');
+  const esc = (v) => String(v || '').replace(/"/g, '&quot;');
+  return (s.strategicCustom || []).map((c, i) => {
+    c = (typeof c === 'string') ? { uc: c } : (c || {});
+    return `<div class="tool-row tool-row-uc">
+      <input class="tool-name" placeholder="Use case — what it is" value="${esc(c.uc)}" data-strat="${i}" data-stratfield="uc" />
+      <input class="tool-name" placeholder="What dbt powers" value="${esc(c.dbtPowers)}" data-strat="${i}" data-stratfield="dbtPowers" />
+      <input class="tool-name" placeholder="If data quality breaks" value="${esc(c.risk)}" data-strat="${i}" data-stratfield="risk" />
+      <button class="tool-del" data-stratdel="${i}" title="Remove">×</button></div>`;
+  }).join('');
 }
 // toggleable regulatory-regime chips (industry defaults + customer additions)
 function riskChips() {
@@ -4107,7 +4195,7 @@ function summaryData(m) {
   }
   if (!s.skip.impact) {
     A.push(['Data Consumers / time assumption', `${(Number(s.endUsers) + Number(s.analysts)).toLocaleString('en-US')} · ${s.buDataPct}% avg. time consuming data`]);
-    A.push(['Annual revenue / uplift assumption', `${eurR(s.totalRevenue)} · ${s.endUserRevenueUplift}% uplift`]);
+    A.push(['Revenue uplift from better data · dbt share', `${eurR(s.dataProductUplift)} · ${s.dbtRevenueShare}% to dbt`]);
   }
   A.push(['Comparison baseline', blabel(s.baseline)]);
   A.push(['Industry / data platform', `${ind ? ind.label.replace(/ \(.*\)/, '') : '—'} · ${s.dataPlatform || '—'}`]);
@@ -4115,11 +4203,16 @@ function summaryData(m) {
   // customer-configurable narrative inputs, surfaced on both slides
   const initiatives = (s.initiatives || []).map((x) => (x || '').trim()).filter(Boolean);
   const regs = relevantRegs();
-  const strategicList = (onCases || []).concat((s.strategicCustom || []).map((x) => (x || '').trim()).filter(Boolean));
+  const custObjs = (s.strategicCustom || []).map((x) => (typeof x === 'string' ? { uc: x } : (x || {}))).filter((c) => (c.uc || '').trim());
+  const strategicList = (onCases || []).concat(custObjs.map((c) => c.uc.trim()));
+  // full selected use cases (library + custom) as 3-pillar objects, for the report/business outcomes
+  const selectedCases = (ind ? industryCases(s.industry).filter(useCaseEnabled) : [])
+    .map((c) => ({ uc: c.uc, dbtPowers: c.dbtPowers || '', risk: c.risk || '', group: c.departmentLabel || '' }))
+    .concat(custObjs.map((c) => ({ uc: c.uc, dbtPowers: c.dbtPowers || '', risk: c.risk || '', group: 'Custom' })));
   if (initiatives.length) A.push(['Freed capacity reallocated to', initiatives.join('; ')]);
   if (!s.skip.impact && regs.length) A.push(['Risk regimes in scope', regs.join(' · ')]);
 
-  return { rows, ind, today, ctx, transPct, onCases, A, initiatives, regs, strategicList };
+  return { rows, ind, today, ctx, transPct, onCases, A, initiatives, regs, strategicList, selectedCases };
 }
 
 // ---- export slides: one structured spec per step (single source of truth for
@@ -4320,7 +4413,7 @@ function slideSpec(id, m) {
     spec.cards = [
       { c: '#2dd4bf', v: m.extraPct + '%', l: 'Faster, more trusted data', sub: `Faster updates, ${s.dqReduction}% fewer quality incidents` },
       { c: '#22d3ee', v: fmt(cases), l: 'New use cases enabled', sub: 'Additional AI & data use cases become viable' },
-      { c: '#3fb950', v: s.endUserRevenueUplift + '%', l: 'Revenue uplift', sub: `Applied to ${eurR(s.totalRevenue)} annual revenue` }
+      { c: '#3fb950', v: s.dbtRevenueShare + '%', l: 'dbt share of uplift', sub: `of ${eurR(s.dataProductUplift)} data-driven revenue uplift` }
     ];
     spec.cases = (SD.strategicList || []).slice(0, 8);
     return spec;
@@ -4395,20 +4488,6 @@ function buildSlideDeck() {
   const m = compute();
   document.getElementById('slide-deck').innerHTML = SLIDE_STEPS.map((id) => slideHtml(slideSpec(id, m))).join('');
 }
-
-function openSlidePreview(id) {
-  const modal = document.getElementById('slide-modal');
-  const stage = modal.querySelector('.slide-modal-stage');
-  stage.querySelectorAll('.slide16x9').forEach((el) => el.remove());
-  stage.insertAdjacentHTML('beforeend', slideHtml(slideSpec(id, compute())));
-  const slide = stage.querySelector('.slide16x9');
-  const k = Math.min((window.innerWidth - 120) / 1280, (window.innerHeight - 120) / 720, 1);
-  slide.style.transform = `scale(${k})`;
-  stage.style.width = 1280 * k + 'px';
-  stage.style.height = 720 * k + 'px';
-  modal.classList.add('open');
-}
-function closeSlidePreview() { document.getElementById('slide-modal').classList.remove('open'); }
 
 function valueFormulaCard(m) {
   const vf = m.valueFormula;
@@ -4779,9 +4858,9 @@ function calculationsTable(m) {
   }
   if (!s.skip.impact) {
     sec('Business impact');
-    r('Annual revenue', eurR(s.totalRevenue) + ' / yr');
-    r('Revenue uplift assumption', (Number(s.endUserRevenueUplift) || 0) + '%');
-    r('Revenue uplift', `<b>${eurR(m.amt.endUserRevenue)} / yr</b>`);
+    r('Total revenue uplift from better data', eurR(s.dataProductUplift) + ' / yr');
+    r('dbt share of that uplift', (Number(s.dbtRevenueShare) || 0) + '%');
+    r('Revenue uplift (dbt-attributed)', `<b>${eurR(m.amt.endUserRevenue)} / yr</b>`);
     r('Data-consumer time saved', f1(vf.dataConsumerTimeSavingsFte) + ' FTE');
   }
   const hardTotal = !s.skip.platform ? HS.total : 0;
@@ -4870,6 +4949,18 @@ function assumptionGroups(A) {
     ['Context', A.slice(11)]
   ].filter((g) => g[1].length);
   return groups.map(([h, rows]) => `<div class="assumption-card"><h3>${h}</h3><div class="kv-list">${rows.map(([k, v]) => `<div class="kv-row"><span class="kv-k">${k}</span><span class="kv-v">${v}</span></div>`).join('')}</div></div>`).join('');
+}
+
+// selected use cases (library + custom) rendered as 3-pillar business-outcome cards
+function useCaseOutcomes(m) {
+  const cases = summaryData(m).selectedCases || [];
+  if (!cases.length) return '';
+  const card = (c) => `<div class="rep-uc">
+    <div class="rep-uc-h">${htmlEsc(c.uc)}</div>
+    ${c.dbtPowers ? `<div class="rep-uc-b"><b>dbt powers</b> ${htmlEsc(c.dbtPowers)}</div>` : ''}
+    ${c.risk ? `<div class="rep-uc-r"><b>If data quality breaks</b> ${htmlEsc(c.risk)}</div>` : ''}
+  </div>`;
+  return `<div class="rep-uc-grid">${cases.map(card).join('')}</div>`;
 }
 
 function renderSummary(m) {
@@ -5045,6 +5136,12 @@ function renderSummary(m) {
       ${productivityChart(m)}
     </section>
 
+    ${!s.skip.impact && summaryData(m).selectedCases.length ? `<section class="rep-section">
+      <h2 class="sec">4. Business outcomes in scope</h2>
+      <p class="rep-sub">Trusted, timely data products unlock these outcomes — each shows what it is, what dbt powers, and what poor data quality costs.</p>
+      ${useCaseOutcomes(m)}
+    </section>` : ''}
+
     <section class="rep-section">
       <h2 class="sec">Appendix · All calculations</h2>
       <p class="rep-sub">Every input and derived figure behind the numbers above.</p>
@@ -5186,7 +5283,7 @@ function refresh() {
   const eui = app.querySelector('[data-euimpact]');
   if (eui) { const um = usageModel(); eui.innerHTML = `≈ <b>${hoursR(um.freedH)} h/yr</b> of data consumption time recovered ≈ <b>${eurR(m.amt.endUserHours)}</b> / yr`; }
   const eur2 = app.querySelector('[data-eurev]');
-  if (eur2) eur2.innerHTML = `<b>${s.endUserRevenueUplift}%</b> of <b>${eurR(s.totalRevenue)}</b> revenue ≈ <b>${eurR(m.amt.endUserRevenue)}</b> / yr`;
+  if (eur2) eur2.innerHTML = `<b>${s.dbtRevenueShare}%</b> of <b>${eurR(s.dataProductUplift)}</b> data-driven revenue uplift ≈ <b>${eurR(m.amt.endUserRevenue)}</b> / yr attributed to dbt`;
   // the business-impact story: faster + fewer incidents unlock use cases, which flow to a revenue uplift
   const istory = app.querySelector('[data-impactstory]');
   if (istory) {
@@ -5202,6 +5299,16 @@ function refresh() {
   if (effCard) effCard.style.setProperty('--eff-c', m.dbtEff <= 1.35 ? '#58a6ff' : m.dbtEff <= 2.35 ? '#a371f7' : m.dbtEff <= 3.7 ? '#e3a008' : '#3fb950');
   const eu = app.querySelector('[data-effuplift]'); if (eu) eu.innerHTML = `+${Math.round((m.dbtEff - 1) * 100)}%<span>per productive hour</span>`;
   const ec = app.querySelector('[data-effcomment]'); if (ec) ec.innerHTML = effComment(m.dbtEff);
+  if (app.querySelector('[data-outkpi]')) {
+    const K = prodOutputKpis(prodOutputViewModel());
+    const setKpi = (key, value, sub) => {
+      const v = app.querySelector(`[data-outkpi="${key}"]`);
+      const sEl = app.querySelector(`[data-outkpisub="${key}"]`);
+      if (v) v.textContent = value;
+      if (sEl && sub != null) sEl.innerHTML = sub;
+    };
+    Object.keys(K).forEach((key) => setKpi(key, K[key].value, key === 'onboard' ? null : K[key].sub));
+  }
   // flag when an included entry is set very low, so the user knows they may be understating it
   app.querySelectorAll('[data-warn]').forEach((el) => {
     const k = el.dataset.warn, low = +el.dataset.low, v = m.driver[k];
@@ -5260,7 +5367,7 @@ function refresh() {
     if (sub) sub.textContent = opts.sub || '';
   };
 
-  // Time waste: recovered time, shown as hours (big) with € underneath
+  // Data Team: recovered builder / wider-team capacity, shown as hours with € underneath
   {
     const reached = STEPS.indexOf('timewaste') <= s.step;
     const skip = s.skip.timewaste;
@@ -5276,7 +5383,7 @@ function refresh() {
     setChip('platform', { skip: s.skip.platform, on: reached && !s.skip.platform,
       v: s.skip.platform ? 'Skipped' : reached ? eurR(m.chapters.platform) : '-' });
   }
-  // Impact: end-user + strategic (reported separately)
+  // Business: end-user time + strategic revenue impact (reported separately)
   {
     const reached = STEPS.indexOf('impact') <= s.step;
     const val = m.chapters.enduser + m.chapters.strategic;
@@ -5309,7 +5416,7 @@ function chrome() {
   const metrics = isSummary || STEPS[s.step] === 'setup' ? '' :
     `<div class="metrics">
       <div class="m-total"><span data-runtotal>-</span><span class="m-unit">estimated operational value / yr (illustrative)</span></div>
-      <div class="chips">${chip('timewaste', 'Recovered time')}${chip('platform', 'Savings')}${chip('business', 'Business impact')}${chip('risk', 'Risk exposure')}</div>
+      <div class="chips">${chip('timewaste', 'Data Team')}${chip('platform', 'Platform')}${chip('business', 'Business')}${chip('risk', 'Risk exposure')}</div>
     </div>`;
   return flow + metrics;
 }
@@ -5723,7 +5830,8 @@ function exportExcel() {
   const SD = summaryData(m);
   const today = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
   const wb = XLSX.utils.book_new();
-  const F = { eur: '"€"#,##0', pct: '0"%"', num: '#,##0', fte: '0.0" FTE"', mult: '0.0"×"', hrs: '#,##0" h"' };
+  const sym = moneySymbol();
+  const F = { eur: `"${sym}"#,##0`, pct: '0"%"', num: '#,##0', fte: '0.0" FTE"', mult: '0.0"×"', hrs: '#,##0" h"' };
   const num = (v) => (isFinite(v) ? Number(v) : 0);
   const indLabel = (s.industry && INDUSTRIES[s.industry]) ? INDUSTRIES[s.industry].label.replace(/ \(.*\)/, '') : (s.industry || '—');
 
@@ -5795,9 +5903,9 @@ function exportExcel() {
   WASTE_KEYS.forEach((k) => { if (s.recInc[k] !== false) inp.row(aName(k), Math.round(num(s.recover[k])), F.pct); });
   inp.sec('SAVINGS');
   inp.row('Compute reduction', Math.round(num(HS.computePct)), F.pct);
-  inp.r3('Software contracts to retire', '', '€ / yr');
+  inp.r3('Software contracts to retire', '', `${sym} / yr`);
   (s.tools || []).forEach((t) => inp.r3('   ' + (t.name || '—'), '', num(t.cost), null, F.eur));
-  inp.r3('Support contracts to retire', '', '€ / yr');
+  inp.r3('Support contracts to retire', '', `${sym} / yr`);
   (s.supportContracts || []).forEach((t) => inp.r3('   ' + (t.name || '—'), '', num(t.cost), null, F.eur));
   inp.sec('BUSINESS IMPACT');
   inp.row('Data-quality incident reduction', Math.round(num(s.dqReduction)), F.pct);
@@ -5811,7 +5919,7 @@ function exportExcel() {
   // 3) Metadata — computed / technical values (audit reference)
   const md = sheet('Metadata (technical)', [46, 16, 14]);
   md.title('Technical values — computed from the inputs');
-  md.row('Currency', 'EUR (€)');
+  md.row('Currency', `${currencyCode()} (${sym})`);
   md.sec('VALUE FORMULA — CAPACITY BUILD-UP');
   md.r3('Driver', 'Hours / yr', 'FTE');
   md.r3('Transformation time recovered', Math.round(vf.transformationTimeSavingsHrs), num(vf.transformationTimeSavingsFte), F.hrs, F.fte);
@@ -5822,7 +5930,7 @@ function exportExcel() {
   md.r3('Productivity gains', Math.round(vf.productivityGainsHrs), num(vf.productivityGainsFte), F.hrs, F.fte);
   md.r3('Reduced duplication', Math.round(vf.reducedDuplicationHrs), num(vf.reducedDuplicationFte), F.hrs, F.fte);
   md.r3('= TOTAL CAPACITY GAINS', Math.round(vf.totalCapacityGainsHrs), num(vf.totalCapacityGainsFte), F.hrs, F.fte);
-  md.row('Total annual value (€)', Math.round(vf.totalAnnualSavings), F.eur);
+  md.row(`Total annual value (${sym})`, Math.round(vf.totalAnnualSavings), F.eur);
   md.row('Data-consumer time saved (separate)', num(vf.dataConsumerTimeSavingsFte), F.fte);
   md.sec('RECOVERED TIME BY GROUP');
   md.r3('Group', 'Hours / yr', 'FTE');
@@ -6439,7 +6547,7 @@ function wire() {
       }
       if (el.dataset.select === 'impactDepartment') s.impactDepartment = el.value || 'all';
       save();
-      (el.dataset.select === 'industry' || el.dataset.select === 'impactCategory' || el.dataset.select === 'impactDepartment' || el.dataset.select === 'legacyTool' || el.dataset.select === 'dataPlatform') ? render({ keepScroll: true }) : renderNav();
+      (el.dataset.select === 'industry' || el.dataset.select === 'impactCategory' || el.dataset.select === 'impactDepartment' || el.dataset.select === 'legacyTool' || el.dataset.select === 'dataPlatform' || el.dataset.select === 'currency') ? render({ keepScroll: true }) : renderNav();
     }));
   app.querySelectorAll('[data-text]').forEach((el) =>
     el.addEventListener('input', () => {
@@ -6490,11 +6598,11 @@ function wire() {
   if (initAdd) initAdd.addEventListener('click', () => { s.initiatives.push(''); save(); render({ keepScroll: true }); });
   // customer-specific strategic benefits
   app.querySelectorAll('input[data-strat]').forEach((el) =>
-    el.addEventListener('input', () => { s.strategicCustom[+el.dataset.strat] = el.value; save(); }));
+    el.addEventListener('input', () => { const i = +el.dataset.strat, f = el.dataset.stratfield || 'uc'; if (typeof s.strategicCustom[i] === 'string') s.strategicCustom[i] = { uc: s.strategicCustom[i] }; s.strategicCustom[i] = s.strategicCustom[i] || {}; s.strategicCustom[i][f] = el.value; save(); }));
   app.querySelectorAll('[data-stratdel]').forEach((el) =>
     el.addEventListener('click', () => { s.strategicCustom.splice(+el.dataset.stratdel, 1); save(); render({ keepScroll: true }); }));
   const stratAdd = document.getElementById('strat-add');
-  if (stratAdd) stratAdd.addEventListener('click', () => { s.strategicCustom.push(''); save(); render({ keepScroll: true }); });
+  if (stratAdd) stratAdd.addEventListener('click', () => { s.strategicCustom.push({ uc: '', dbtPowers: '', risk: '' }); save(); render({ keepScroll: true }); });
   // risk-regime chips: toggle industry defaults on/off, or remove a custom one
   app.querySelectorAll('[data-risktoggle]').forEach((el) =>
     el.addEventListener('click', () => {
@@ -6519,15 +6627,6 @@ function render(opts) {
   refresh();
   if (opts && opts.keepScroll) window.scrollTo({ top: y }); else window.scrollTo({ top: 0 });
 }
-
-// slide preview: delegated open (buttons live in #app and #nav, both re-rendered)
-document.addEventListener('click', (e) => {
-  const btn = e.target.closest('[data-preview-slide]');
-  if (btn) { e.preventDefault(); openSlidePreview(btn.dataset.previewSlide); }
-});
-document.getElementById('slide-modal-close').addEventListener('click', closeSlidePreview);
-document.getElementById('slide-modal').addEventListener('click', (e) => { if (e.target.id === 'slide-modal') closeSlidePreview(); });
-document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeSlidePreview(); });
 
 render();
 </script>
