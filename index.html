@@ -1370,7 +1370,7 @@
   .ets-val { fill: var(--navy); font-size: 12px; font-weight: 900; font-variant-numeric: tabular-nums; }
   .ets-inc { font-size: 12px; font-weight: 900; font-variant-numeric: tabular-nums; }
   .ets-inc-o { fill: var(--good); font-size: 12px; font-weight: 900; font-variant-numeric: tabular-nums; }
-  .ets-red { fill: var(--accent); font-size: 11.5px; font-weight: 900; font-variant-numeric: tabular-nums; }
+  .ets-red { fill: var(--good); font-size: 11.5px; font-weight: 900; font-variant-numeric: tabular-nums; }
   .ets-cat { fill: var(--text); font-size: 12px; font-weight: 700; }
   .ets-note { margin-top: 8px; color: var(--muted); font-size: 11.5px; font-style: italic; }
   .ets-rail { border: 1px solid var(--border); border-radius: 12px; background: #fff; padding: 4px 16px; }
@@ -4560,12 +4560,12 @@ function engTimeSavedChart(m) {
   const groups = acts.map((a, i) => {
     const gx = left + i * groupW + groupW / 2, x1 = gx - bw - bgap / 2, x2 = gx + bgap / 2;
     const h1 = Math.max(2, scale(a.today)), h2 = Math.max(2, scale(a.after));
-    const redY = Math.max(12, baseY - Math.max(h1, h2) - 20);
+    const redY = Math.max(12, baseY - h2 - 22);
     return `<rect class="ets-bar" x="${x1.toFixed(1)}" y="${(baseY - h1).toFixed(1)}" width="${bw.toFixed(1)}" height="${h1.toFixed(1)}" rx="3" fill="${GREY}"></rect>
       <rect class="ets-bar" x="${x2.toFixed(1)}" y="${(baseY - h2).toFixed(1)}" width="${bw.toFixed(1)}" height="${h2.toFixed(1)}" rx="3" fill="${GREEN}"></rect>
       <text class="ets-val" x="${(x1 + bw / 2).toFixed(1)}" y="${(baseY - h1 - 6).toFixed(1)}" text-anchor="middle">${f1(a.today)}</text>
       <text class="ets-val" x="${(x2 + bw / 2).toFixed(1)}" y="${(baseY - h2 - 6).toFixed(1)}" text-anchor="middle">${f1(a.after)}</text>
-      <text class="ets-red" x="${gx.toFixed(1)}" y="${redY.toFixed(1)}" text-anchor="middle">↓${a.pct}%</text>
+      <text class="ets-red" x="${(x2 + bw / 2).toFixed(1)}" y="${redY.toFixed(1)}" text-anchor="middle">↓${a.pct}%</text>
       ${catLabel(a.label, gx)}`;
   }).join('');
   const legendFrom = s.baseline ? htmlEsc(blabel(s.baseline)) : 'today';
@@ -4589,22 +4589,23 @@ function engTimeSavedChart(m) {
 // bars per team on the left, recovered-FTE rail on the right.
 function orgTimeSavedChart(m) {
   m = m || compute();
-  const vf = m.valueFormula, M = skModel(), Wd = widerDataDiscoveryModel(M), U = usageModel(), HPY = HOURS_PER_YEAR;
+  const vf = m.valueFormula, M = skModel(), Wd = widerDataDiscoveryModel(M), U = usageModel(), MM = maintModel(), HPY = HOURS_PER_YEAR;
   const GREY = '#aab1bd', GREEN = '#047377';
   const builderToday = WASTE_KEYS.filter((k) => k !== 'support').reduce((a, k) => a + (M.wHrs[k] || 0), 0) / HPY;
-  // each group's share of its own time spent on low-value work today → normalised so the
-  // groups are comparable despite very different headcounts.
+  const platToday = MM.cats.reduce((a, c) => a + c.h, 0) / HPY;
+  // each group's share of its OWN time on low-value work today (from that group's own model),
+  // normalised so the groups are comparable despite very different headcounts.
   const groups = [
-    { label: 'Data Consumers', todayFte: (U.frictionH || 0) / HPY, rec: vf.dataConsumerTimeSavingsFte, people: (U.users || 0) + (U.analysts || 0) },
-    { label: 'Wider Data Team', todayFte: (Wd.baseH || 0) / HPY, rec: vf.dataBuilderTimeSavingsFte, people: Wd.count },
-    { label: 'Platform Team', todayFte: (M.wHrs.support || 0) / HPY, rec: vf.platformTimeSavingsFte, people: Math.max(0, Number(s.platformTeam) || 0) },
-    { label: 'Transformation Builders', todayFte: builderToday, rec: vf.transformationTimeSavingsFte, people: Math.max(0, Number(s.devs) || 0) }
+    { label: 'Data Consumers', todayFte: (U.frictionH || 0) / HPY, recFte: (U.freedH || 0) / HPY, people: (U.users || 0) + (U.analysts || 0) },
+    { label: 'Wider Data Team', todayFte: (Wd.baseH || 0) / HPY, recFte: (Wd.recH || 0) / HPY, people: Wd.count },
+    { label: 'Platform Team', todayFte: platToday, recFte: (MM.freedH || 0) / HPY, people: Math.max(0, Number(s.platformTeam) || 0) },
+    { label: 'Transformation Builders', todayFte: builderToday, recFte: vf.transformationTimeSavingsFte, people: Math.max(0, Number(s.devs) || 0) }
   ].map((g) => {
-    const todayPct = g.people > 0 ? g.todayFte / g.people * 100 : 0;
-    const redPct = g.todayFte > 0 ? g.rec / g.todayFte * 100 : 0;
+    const todayPct = g.people > 0 ? Math.min(100, g.todayFte / g.people * 100) : 0;
+    const redPct = g.todayFte > 0 ? g.recFte / g.todayFte * 100 : 0;
     return { ...g, todayPct, afterPct: todayPct * (1 - redPct / 100), redPct: Math.round(redPct) };
   }).filter((g) => g.todayPct > 0.1).sort((a, b) => b.todayPct - a.todayPct);
-  const totalRec = vf.totalTimeSavingsFte;
+  const totalRec = groups.reduce((a, g) => a + g.recFte, 0);
   const f1 = (v) => (Math.round((Number(v) || 0) * 10) / 10).toLocaleString('en-US');
   const pc = (v) => Math.round(v) + '%';
   const W = 640, H = 360, left = 46, top = 36, baseY = 286, plotW = W - left - 16;
@@ -4622,15 +4623,15 @@ function orgTimeSavedChart(m) {
   const bars = groups.map((g, i) => {
     const gx = left + i * groupW + groupW / 2, x1 = gx - bw - bgap / 2, x2 = gx + bgap / 2;
     const h1 = Math.max(2, scale(g.todayPct)), h2 = Math.max(2, scale(g.afterPct));
-    const redY = Math.max(12, baseY - Math.max(h1, h2) - 20);
+    const redY = Math.max(12, baseY - h2 - 22);
     return `<rect class="ets-bar" x="${x1.toFixed(1)}" y="${(baseY - h1).toFixed(1)}" width="${bw.toFixed(1)}" height="${h1.toFixed(1)}" rx="3" fill="${GREY}"></rect>
       <rect class="ets-bar" x="${x2.toFixed(1)}" y="${(baseY - h2).toFixed(1)}" width="${bw.toFixed(1)}" height="${h2.toFixed(1)}" rx="3" fill="${GREEN}"></rect>
       <text class="ets-val" x="${(x1 + bw / 2).toFixed(1)}" y="${(baseY - h1 - 6).toFixed(1)}" text-anchor="middle">${pc(g.todayPct)}</text>
       <text class="ets-val" x="${(x2 + bw / 2).toFixed(1)}" y="${(baseY - h2 - 6).toFixed(1)}" text-anchor="middle">${pc(g.afterPct)}</text>
-      <text class="ets-red" x="${gx.toFixed(1)}" y="${redY.toFixed(1)}" text-anchor="middle">↓${g.redPct}%</text>
+      <text class="ets-red" x="${(x2 + bw / 2).toFixed(1)}" y="${redY.toFixed(1)}" text-anchor="middle">↓${g.redPct}%</text>
       ${catLabel(g.label, gx)}`;
   }).join('');
-  const rail = groups.map((g) => `<div class="ets-row"><div class="ets-row-h">${htmlEsc(g.label)}</div><div class="ets-row-v"><span class="ets-plus">${g.redPct}% less</span><span class="ets-pct">+${f1(g.rec)} FTE recovered</span></div></div>`).join('')
+  const rail = groups.map((g) => `<div class="ets-row"><div class="ets-row-h">${htmlEsc(g.label)}</div><div class="ets-row-v"><span class="ets-plus">${g.redPct}% less</span><span class="ets-pct">+${f1(g.recFte)} FTE recovered</span></div></div>`).join('')
     + `<div class="ets-total"><span>Total time saved</span><b>${f1(totalRec)} FTE</b></div>`;
   return `<div class="ets">
     <div class="ets-chart">
