@@ -4588,26 +4588,56 @@ function engTimeSavedChart(m) {
   </div>`;
 }
 
-// org-wide time saved: FTE recovered for each of the four groups, with a total.
+// org-wide time saved — same grammar as engTimeSavedChart: grouped before/after
+// bars per team on the left, recovered-FTE rail on the right.
 function orgTimeSavedChart(m) {
   m = m || compute();
-  const vf = m.valueFormula;
+  const vf = m.valueFormula, M = skModel(), Wd = widerDataDiscoveryModel(M), U = usageModel(), HPY = HOURS_PER_YEAR;
+  const GREY = '#aab1bd', GREEN = '#047377';
+  const builderToday = WASTE_KEYS.filter((k) => k !== 'support').reduce((a, k) => a + (M.wHrs[k] || 0), 0) / HPY;
+  const groups = [
+    { label: 'Data Consumers', today: (U.frictionH || 0) / HPY, rec: vf.dataConsumerTimeSavingsFte },
+    { label: 'Wider Data Team', today: (Wd.baseH || 0) / HPY, rec: vf.dataBuilderTimeSavingsFte },
+    { label: 'Platform Team', today: (M.wHrs.support || 0) / HPY, rec: vf.platformTimeSavingsFte },
+    { label: 'Transformation Builders', today: builderToday, rec: vf.transformationTimeSavingsFte }
+  ].map((g) => ({ ...g, after: Math.max(0, g.today - g.rec), pct: g.today > 0 ? Math.round(g.rec / g.today * 100) : 0 }))
+    .filter((g) => g.today > 0.02).sort((a, b) => b.today - a.today);
+  const totalRec = vf.totalTimeSavingsFte;
   const f1 = (v) => (Math.round((Number(v) || 0) * 10) / 10).toLocaleString('en-US');
-  const int = (v) => Math.round(Number(v) || 0).toLocaleString('en-US');
-  const rows = [
-    { label: 'Data Consumers', count: Math.max(0, Number(s.endUsers) || 0), fte: vf.dataConsumerTimeSavingsFte, color: '#2b6fff', desc: 'less time finding, checking, and reconciling data' },
-    { label: 'Wider Data Team', count: widerDataTeamCount(), fte: vf.dataBuilderTimeSavingsFte, color: '#22d3ee', desc: 'less redundant, low-value data-product building' },
-    { label: 'Platform Team', count: Math.max(0, Number(s.platformTeam) || 0), fte: vf.platformTimeSavingsFte, color: '#14b8a6', desc: 'less support, maintenance, and infrastructure toil' },
-    { label: 'Transformation Builders', count: Math.max(0, Number(s.devs) || 0), fte: vf.transformationTimeSavingsFte, color: '#ff694a', desc: 'less overhead, incident, and release work' }
-  ].filter((r) => r.fte > 0.02);
-  const total = rows.reduce((a, r) => a + r.fte, 0);
-  const max = Math.max(1, ...rows.map((r) => r.fte));
-  const bars = rows.map((r) => `<div class="org-row">
-      <div class="org-h"><span class="org-dot" style="background:${r.color}"></span><span class="org-nm">${htmlEsc(r.label)}</span><span class="org-fte">${f1(r.fte)} FTE</span></div>
-      <div class="org-track"><div class="org-fill" style="width:${Math.max(2, r.fte / max * 100).toFixed(1)}%;background:${r.color}"></div></div>
-      <div class="org-desc"><b>${int(r.count)}</b> people · ${r.desc}</div>
-    </div>`).join('');
-  return `<div class="org-saved">${bars}<div class="org-total"><span>Total time saved across the organisation</span><b>${f1(total)} FTE</b></div></div>`;
+  const W = 640, H = 360, left = 40, top = 36, baseY = 286, plotW = W - left - 16;
+  const rawMax = Math.max(1, ...groups.map((g) => g.today));
+  const niceMax = Math.max(2, Math.ceil(rawMax / 2) * 2);
+  const scale = (v) => v / niceMax * (baseY - top);
+  const n = Math.max(1, groups.length), groupW = plotW / n, bw = Math.min(34, groupW * 0.3), bgap = 7;
+  let ticks = '';
+  for (let i = 0; i <= 4; i++) { const val = niceMax / 4 * i, y = baseY - scale(val); ticks += `<line class="ets-grid" x1="${left}" y1="${y.toFixed(1)}" x2="${W - 16}" y2="${y.toFixed(1)}"></line><text class="ets-axis" x="${left - 8}" y="${(y + 4).toFixed(1)}" text-anchor="end">${Math.round(val)}</text>`; }
+  const catLabel = (label, gx) => {
+    const words = String(label).split(' ');
+    if (words.length < 2) return `<text class="ets-cat" x="${gx}" y="${baseY + 20}" text-anchor="middle">${htmlEsc(label)}</text>`;
+    return `<text class="ets-cat" x="${gx}" y="${baseY + 20}" text-anchor="middle">${htmlEsc(words[0])}<tspan x="${gx}" dy="13">${htmlEsc(words.slice(1).join(' '))}</tspan></text>`;
+  };
+  const bars = groups.map((g, i) => {
+    const gx = left + i * groupW + groupW / 2, x1 = gx - bw - bgap / 2, x2 = gx + bgap / 2;
+    const h1 = Math.max(2, scale(g.today)), h2 = Math.max(2, scale(g.after));
+    return `<rect class="ets-bar" x="${x1.toFixed(1)}" y="${(baseY - h1).toFixed(1)}" width="${bw.toFixed(1)}" height="${h1.toFixed(1)}" rx="3" fill="${GREY}"></rect>
+      <rect class="ets-bar" x="${x2.toFixed(1)}" y="${(baseY - h2).toFixed(1)}" width="${bw.toFixed(1)}" height="${h2.toFixed(1)}" rx="3" fill="${GREEN}"></rect>
+      <text class="ets-val" x="${(x1 + bw / 2).toFixed(1)}" y="${(baseY - h1 - 6).toFixed(1)}" text-anchor="middle">${f1(g.today)}</text>
+      <text class="ets-val" x="${(x2 + bw / 2).toFixed(1)}" y="${(baseY - h2 - 6).toFixed(1)}" text-anchor="middle">${f1(g.after)}</text>
+      ${catLabel(g.label, gx)}`;
+  }).join('');
+  const rail = groups.map((g) => `<div class="ets-row"><div class="ets-row-h">${htmlEsc(g.label)}</div><div class="ets-row-v"><span class="ets-plus">+${f1(g.rec)} FTE</span><span class="ets-pct">${g.pct}% reduction</span></div></div>`).join('')
+    + `<div class="ets-total"><span>Total time saved</span><b>${f1(totalRec)} FTE</b></div>`;
+  return `<div class="ets">
+    <div class="ets-chart">
+      <div class="ets-legend"><span><i style="background:${GREY}"></i>Current</span><span><i style="background:${GREEN}"></i>With dbt platform</span></div>
+      <svg class="ets-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Time spent per group, current versus with dbt">
+        ${ticks}${bars}
+        <line class="ets-axisline" x1="${left}" y1="${baseY}" x2="${W - 16}" y2="${baseY}"></line>
+      </svg>
+      <div class="ets-note">↓ Lower is better — FTE-equivalent time each group spends on low-value work, current versus with dbt</div>
+    </div>
+    <div class="ets-rail"><div class="ets-rail-h">FTE recovered</div>${rail}</div>
+  </div>`;
 }
 
 // featured build-up chart: how productivity (effective output) is calculated —
