@@ -3082,23 +3082,8 @@ function capabilitiesPanel() {
     `<p class="note" style="margin:0 0 12px">Tag the dbt capabilities that matter most for this business case. Critical ones lead the capabilities section of the report.</p><div class="cap-list">${rows}</div>`,
     false, 'capabilities');
 }
-function dataAssetPanels() {
-  const P = pModel();
-  const wait = Math.max(0, Number(s.backlogWaitHours) || 0);
-  const build = Math.max(0, Number(s.engineerBuildHours) || 0);
-  const releaseLead = Math.max(0, Number(s.releaseLeadHours) || 0);
-  const leadReduction = Math.max(0, Math.min(100, Number(s.leadTimeReductionPct) || 0));
-  const completionAfter = P.dbtEff > 0 ? build / P.dbtEff : build;
-  const waitAfter = wait * (1 - leadReduction / 100);
-  const releaseAfter = releaseLead * (1 - leadReduction / 100);
-  const currentLead = wait + build + releaseLead;
-  const dbtLead = waitAfter + completionAfter + releaseAfter;
-  const leadSaved = Math.max(0, currentLead - dbtLead);
-  const cur = Math.max(0, Number(s.currentPipelineCadenceHours) || 0);
-  const target = Math.max(0, Number(s.targetPipelineCadenceHours) || 0);
-  const cadence = target > 0 && cur > 0 ? cur / target : 0;
-  const leadMetric = `${hoursR(currentLead)}h → ${hoursR(dbtLead)}h`;
-  const cadenceMetric = cur && target ? `${hoursR(cur)}h → ${hoursR(target)}h` : 'Set cadence';
+// Data-quality panel (Business step)
+function dataQualityPanel() {
   const dqFeatures = (FEATURES.dqReduction || []).map((f) => `<li><b>${f[2] ? `<a href="${f[2]}" target="_blank" rel="noopener">${f[0]}</a>` : f[0]}.</b> ${f[1]}</li>`).join('');
   const dataQuality = `<div class="tdet" style="margin:0">
       <div class="tdet-l">
@@ -3112,35 +3097,54 @@ function dataAssetPanels() {
         <ul class="tdet-feat">${dqFeatures}</ul>
       </div>
     </div>`;
+  return kpiPanel('Data Quality', 'Reduction in Data Quality incidents.',
+    { num: `${s.dqReduction}%`, label: 'Incident reduction', sub: 'Fewer bad-data issues', color: '#e3a008' }, dataQuality);
+}
+// Improved collaboration (Data Team step) — backlog wait bundled into lead time
+function collaborationPanel() {
+  const P = pModel();
+  const build = Math.max(0, Number(s.engineerBuildHours) || 0);
+  const lead = Math.max(0, Number(s.releaseLeadHours) || 0);   // total lead time incl. backlog wait
+  const leadReduction = Math.max(0, Math.min(100, Number(s.leadTimeReductionPct) || 0));
+  const completionAfter = P.dbtEff > 0 ? build / P.dbtEff : build;
+  const leadAfter = lead * (1 - leadReduction / 100);
+  const currentLead = build + lead, dbtLead = completionAfter + leadAfter, leadSaved = Math.max(0, currentLead - dbtLead);
+  const leadMetric = `${hoursR(currentLead)}h → ${hoursR(dbtLead)}h`;
   const flowCard = (title, today, after, sub) => `<div class="tw-basis-item">
       <div class="tw-basis-k">${title}</div>
       <div class="tw-basis-v">${hoursR(today)} h → ${hoursR(after)} h</div>
       <div class="tw-basis-s">${sub}</div>
     </div>`;
-  const collaboration = `<p class="note" style="margin:0 0 12px">When business users find an issue, they create a request. It waits in backlog, engineering completes the fix, then extra lead time is often spent waiting for release windows, handoffs, or validation. dbt Platform reduces the wait/lead-time parts, while completion time is calculated from the effective-output improvement.</p>
+  const collaboration = `<p class="note" style="margin:0 0 12px">When the data team gets a request, engineering completes the work, then lead time is spent on backlog wait, release windows, handoffs, and validation. dbt reduces the lead-time part through self-serve contribution, CI, deployment, and clearer ownership; completion time comes from the effective-output improvement.</p>
     <div class="tw-basis">
-      ${flowCard('Backlog wait times', wait, waitAfter, `${leadReduction}% reduced by self-serve contribution and clearer ownership`)}
       ${flowCard('Engineering completion time', build, completionAfter, `Calculated from +${P.effPct}% development acceleration`)}
-      ${flowCard('Lead times', releaseLead, releaseAfter, `${leadReduction}% reduced by CI, deployment, orchestration, and fewer handoffs`)}
+      ${flowCard('Lead time (backlog wait + release)', lead, leadAfter, `${leadReduction}% reduced by CI, deployment, orchestration, self-serve, and fewer handoffs`)}
     </div>
-    <div class="field-grid" style="max-width:900px">
-      ${numField('Backlog wait before pickup', 'backlogWaitHours', { suffix: 'h', step: 1 })}
+    <div class="field-grid" style="max-width:700px">
       ${numField('Engineering completion time today', 'engineerBuildHours', { suffix: 'h', step: 1 })}
-      ${numField('Additional release / handoff lead time', 'releaseLeadHours', { suffix: 'h', step: 1 })}
+      ${numField('Lead time (backlog wait + release)', 'releaseLeadHours', { suffix: 'h', step: 1 })}
       ${numField('dbt lead-time reduction', 'leadTimeReductionPct', { suffix: '%', step: 5 })}
     </div>
     <p class="note" style="margin-top:8px">Lead time saved: <b>${hoursR(leadSaved)} h</b> per request. New estimated lead time: <b>${hoursR(dbtLead)} h</b>.</p>`;
-  const realtime = `<div class="field-grid" style="max-width:560px">
+  return kpiPanel('Improved collaboration', 'Reduced lead times for data requests.',
+    { num: leadMetric, label: 'Lead time', sub: `${hoursR(leadSaved)}h saved per request`, color: '#a371f7' }, collaboration);
+}
+// State-aware runs (Platform step) — fresher data AND compute savings from only rebuilding what changed
+function realtimePanel() {
+  const cur = Math.max(0, Number(s.currentPipelineCadenceHours) || 0);
+  const target = Math.max(0, Number(s.targetPipelineCadenceHours) || 0);
+  const cadence = target > 0 && cur > 0 ? cur / target : 0;
+  const cadenceMetric = cur && target ? `${hoursR(cur)}h → ${hoursR(target)}h` : 'Set cadence';
+  const HS = hsModel();
+  const computeSav = HS.computeOn ? HS.computeSav : 0;
+  const realtime = `<p class="note" style="margin:0 0 12px">State-aware runs only rebuild what changed, and modular reusable assets avoid redundant compute — so you can refresh data more often <b>and</b> spend less on compute.</p>
+    <div class="field-grid" style="max-width:560px">
       ${numField('Most frequent pipelines run every', 'currentPipelineCadenceHours', { suffix: 'h', step: 1 })}
       ${numField('Target cadence', 'targetPipelineCadenceHours', { suffix: 'h', step: 1 })}
     </div>
-    <p class="note" style="margin-top:8px">State-aware orchestration lets you schedule data assets more often by only rebuilding what changed.</p>`;
-  return `${kpiPanel('Data Quality', 'Reduction in Data Quality incidents.',
-      { num: `${s.dqReduction}%`, label: 'Incident reduction', sub: 'Fewer bad-data issues', color: '#e3a008' }, dataQuality)}
-    ${kpiPanel('Improved Collaboration', 'Reduced lead times for data requests.',
-      { num: leadMetric, label: 'Lead time', sub: `${hoursR(leadSaved)}h saved per request`, color: '#a371f7' }, collaboration)}
-    ${kpiPanel('More Realtime Data', 'Higher-cadence orchestration for fresher data assets.',
-      { num: cadenceMetric, label: 'Update cadence', sub: cadence ? `${cadence.toFixed(cadence >= 10 ? 0 : 1)}× more frequent` : 'Set current and target cadence', color: '#22d3ee' }, realtime)}`;
+    <p class="note" style="margin-top:8px">${cadence ? `<b>${cadence.toFixed(cadence >= 10 ? 0 : 1)}×</b> more frequent updates` : 'Set current and target cadence'}${computeSav > 0 ? ` · compute savings ≈ <b>${eurR(computeSav)}/yr</b> (in Platform savings below)` : ''}.</p>`;
+  return kpiPanel('State-aware runs — fresher data & lower compute', 'Higher-cadence orchestration and compute savings from only rebuilding what changed.',
+    { num: cadenceMetric, label: 'Update cadence', sub: cadence ? `${cadence.toFixed(cadence >= 10 ? 0 : 1)}× more frequent` : 'Set cadence', color: '#22d3ee' }, realtime);
 }
 
 // ---- Transformation infrastructure: a category flow (platform team) under Time waste ----------
@@ -4071,6 +4075,7 @@ function renderStep(id) {
         })}
       </section>
       ${prodSection()}
+      ${collaborationPanel()}
       ${capabilitiesPanel()}`);
   }
   if (id === 'platform') {
@@ -4082,6 +4087,7 @@ function renderStep(id) {
       `${kpiPanel('Platform team time', 'Reduced effort maintaining transformation infrastructure.',
         { num: `${maintModel().freedH > 0 ? (maintModel().freedH / HOURS_PER_YEAR).toFixed(1) : '0.0'} FTE`, label: 'Platform time recovered / yr', sub: 'Operations and support handed to the managed platform', color: '#14b8a6' },
         maintSection({ metrics: false }))}
+      ${realtimePanel()}
       ${hsSection()}
       ${s.baseline === 'dbt-core' ? editPanel('Migration', HT('setupAvoided'), setupAvoided) : ''}`);
   }
@@ -4135,7 +4141,7 @@ function renderStep(id) {
       `${kpiPanel('Business-user time', 'Time returned to people who consume and use data.',
         { num: `${usageModel().freedH > 0 ? (usageModel().freedH / HOURS_PER_YEAR).toFixed(1) : '0.0'} FTE`, label: 'Business time recovered / yr', sub: 'Finding, checking, and reconciling data', color: '#2b6fff' },
         usageSection({ metrics: false }))}
-      ${dataAssetPanels()}
+      ${dataQualityPanel()}
       ${kpiPanel('Business impact', 'Faster data updates, fewer incidents, relevant use cases, and one revenue-uplift estimate.', {
         num: eurR(m2.amt.endUserRevenue),
         label: 'Revenue uplift / yr',
